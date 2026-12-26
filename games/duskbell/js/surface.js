@@ -1,12 +1,12 @@
 /* The surfaces of all three games. Every texture is drawn here by the graphics card when the page opens, so nothing is downloaded and everything stays sharp at 4K. */
 const LAYER = { grass: 0, path: 1, sand: 2, snow: 3, cliff: 4, stone: 5, wood: 6, plaster: 7, cloth: 8, metal: 9, clay: 10, bark: 11, cobble: 12, crackle: 13 }, LAYERS = 14;
 const TILE = [3.2, 2.6, 4, 5, 5, 2.4, 1.7, 2.6, .44, 1.6, 1.5, 1.4, 3, 4];             // how many world units one tile covers
-const BAKE = `varying vec2 uv_; uniform float L; const float TAU=6.2831853;
+const BAKE = `varying vec2 uv_; const int l=SURFACE; const float TAU=6.2831853;
 float H(vec2 p,vec2 r){ p=mod(p,r); vec3 q=fract(vec3(p.xyx)*.1031); q+=dot(q,q.yzx+33.33); return fract((q.x+q.y)*q.z); }
 float N(vec2 p,vec2 r){ vec2 i=floor(p),f=fract(p); f=f*f*f*(f*(f*6.-15.)+10.); return mix(mix(H(i,r),H(i+vec2(1,0),r),f.x),mix(H(i+vec2(0,1),r),H(i+vec2(1,1),r),f.x),f.y); }
 float F(vec2 u,vec2 f){ float a=.5,s=0.; for(int i=0;i<5;i++){ s+=a*N(u*f+float(i)*17.,f); f*=2.; a*=.5; } return s*1.03; }
 vec3 V(vec2 u,vec2 f){ vec2 p=u*f,i=floor(p),q=fract(p); float a=9.,b=9.,k=0.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec2 o=vec2(H(i+g,f),H(i+g+51.,f)); float d=length(g+o*.8+.1-q); if(d<a){ b=a; a=d; k=H(i+g+97.,f); } else if(d<b) b=d; } return vec3(a,b,k); }
-void main(){ vec2 u=uv_; float h=.5,a=.5; int l=int(L+.5);
+void main(){ vec2 u=uv_; float h=.5,a=.5;
  if(l==0){ float c=0.,t=0.; for(int i=0;i<3;i++){ float s=float(i); vec2 w=vec2(N(u*7.+s*9.,vec2(7.)),N(u*7.+s*31.,vec2(7.)))-.5; float r=N((u+w*.05)*(i==0?vec2(90,16):i==1?vec2(20,84):vec2(64,60))+s*7.,i==0?vec2(90,16):i==1?vec2(20,84):vec2(64,60)); c=max(c,r*(.75+.25*N(u*11.+s*5.,vec2(11.)))); } float cl=F(u,vec2(5.)); vec3 v=V(u,vec2(13.)); h=c*.75+cl*.35-.1; a=.18+c*.5+(cl-.5)*.75+(v.z>.9?.16*smoothstep(.22,.1,v.x):0.); }
  if(l==1){ float d=F(u,vec2(9.)); vec3 v=V(u+(F(u,vec2(6.))-.5)*.03,vec2(15.)),w=V(u,vec2(34.)); float s=step(.42,v.z)*smoothstep(.46,.2,v.x)*smoothstep(.03,.2,v.y-v.x),k=step(.5,w.z)*smoothstep(.42,.2,w.x); h=d*.4+max(s*.62,k*.3); a=.3+d*.34+s*(.14+v.z*.2)+k*.1; }
  if(l==2){ float w=F(u,vec2(3.)); float r=sin((u.y*13.+w*2.6+sin(u.x*TAU)*.35)*TAU)*.5+.5; r=pow(r,1.4); float g=N(u*260.,vec2(260.)); h=r*.55+w*.3+g*.12; a=.36+r*.16+(w-.5)*.3+g*.16; vec3 v=V(u,vec2(17.)); float q=step(.94,v.z)*smoothstep(.16,.1,v.x); h+=q*.3; a+=q*.3; }
@@ -26,8 +26,9 @@ const BAKE2 = `varying vec2 uv_; uniform sampler2D t; uniform float px,k; void m
 const RELIEF = [7, 9, 6, 4, 14, 8, 5, 5, 3.4, 4, 3, 8, 12, 12];
 G.bakeSurfaces = () => {
   const N = G.texSize = window.TEST ? 512 : matchMedia('(pointer:coarse)').matches ? 512 : 1024, r = G.r, all = new Uint8Array(N * N * 4 * LAYERS), M = (f, u) => new THREE.ShaderMaterial({ uniforms: u, vertexShader: QUAD, fragmentShader: f, depthTest: false, depthWrite: false });
-  const o = { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }, a = new THREE.WebGLRenderTarget(N, N, { ...o, type: THREE.HalfFloatType }), b = new THREE.WebGLRenderTarget(N, N, o), m1 = M(BAKE, { L: { value: 0 } }), m2 = M(BAKE2, { t: { value: a.texture }, px: { value: 1 / N }, k: { value: 1 } }), part = new Uint8Array(N * N * 4);
-  for (let l = 0; l < LAYERS; l++) { m1.uniforms.L.value = l; m2.uniforms.k.value = RELIEF[l] * N / 1024 * .8; G.pass(m1, a); G.pass(m2, b); r.readRenderTargetPixels(b, 0, 0, N, N, part); all.set(part, l * N * N * 4); }
+  const o = { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter }, a = new THREE.WebGLRenderTarget(N, N, { ...o, type: THREE.HalfFloatType }), b = new THREE.WebGLRenderTarget(N, N, o), paint = Array.from({ length: LAYERS }, (_, l) => { const m = M(BAKE, {}); m.defines = { SURFACE: l }; return m; }), m2 = M(BAKE2, { t: { value: a.texture }, px: { value: 1 / N }, k: { value: 1 } }), part = new Uint8Array(N * N * 4);
+  { const all = new THREE.Scene(); for (const m of [...paint, m2]) { const q = new THREE.Mesh(G.quad.geometry, m); q.frustumCulled = false; all.add(q); } r.setRenderTarget(a); r.compile(all, G.qCam); } /* one small shader per surface, all built side by side */
+  for (let l = 0; l < LAYERS; l++) { m2.uniforms.k.value = RELIEF[l] * N / 1024 * .8; G.pass(paint[l], a); paint[l].dispose(); G.pass(m2, b); r.readRenderTargetPixels(b, 0, 0, N, N, part); all.set(part, l * N * N * 4); }
   r.setRenderTarget(null); a.dispose(); b.dispose(); const T = new THREE.DataArrayTexture(all, N, N, LAYERS); T.format = THREE.RGBAFormat; T.type = THREE.UnsignedByteType; T.wrapS = T.wrapT = THREE.RepeatWrapping; T.minFilter = THREE.LinearMipmapLinearFilter; T.magFilter = THREE.LinearFilter; T.generateMipmaps = true; T.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); T.needsUpdate = true; G.uni.detT.value = T;
 };
 G.uni.detT = { value: null }; G.uni.wind = { value: 1 };
