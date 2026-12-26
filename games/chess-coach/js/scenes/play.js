@@ -13,7 +13,7 @@
 
   const BX = 70, BY = 60, TILE = 85, BSIZE = TILE * 8;
   const PX = 790, PY = 40, PW = 450, PH = 720;
-  const LIST_Y = 348, LIST_H = 236, ROW_H = 26;
+  const LIST_Y = 432, LIST_H = 156, ROW_H = 26;
   const ANIM_DUR = { off: 0, fast: 0.1, normal: 0.2, slow: 0.35 };
   const AI_MIN_DELAY = 0.45;
   const VAL = [0, 1, 3, 3, 5, 9, 0];
@@ -100,6 +100,10 @@
       this.listScroll = 0;
       this.anims = []; this.fades = []; this.particles = [];
       this.coachMsg = null;
+      this.worst = null;
+      this.best = null;
+      this.showThreats = false;
+      this.queenSaid = false;
       this.time = 0;
       this.captured = { 0: [], 8: [] };
     }
@@ -111,7 +115,7 @@
       this.flipped = playerColor === BLACK;
       this.gameId = Date.now();
       this.startedAt = new Date().toISOString();
-      this.setCoach('Good luck! Press H for a hint at any time and U to take back a move.', 'info');
+      this.setCoach(`${window.CC.design.COACHES[this.level].hello} (H for a hint, U to take back, T to see threats.)`, 'info');
       this.app.sound.play('start');
       this.autosave();
     }
@@ -127,6 +131,8 @@
         this.hints = sg.hints | 0;
         this.undos = sg.undos | 0;
         this.elapsed = sg.elapsed || 0;
+        this.worst = sg.worst || null;
+        this.best = sg.best || null;
         for (const uci of sg.moves) {
           const m = this.pos.findUci(uci, this.legal);
           if (!m) throw new Error('Bad move in save: ' + uci);
@@ -147,9 +153,11 @@
     buildButtons() {
       this.buttons.clear();
       const y1 = 600, y2 = 656, h = 46;
-      this.btnHint = this.buttons.add(new Button('Hint', PX + 20, y1, 130, h, () => this.requestHint(), { key: 'H', size: 17 }));
-      this.btnUndo = this.buttons.add(new Button('Undo', PX + 160, y1, 130, h, () => this.undo(), { key: 'U', size: 17 }));
-      this.btnFlip = this.buttons.add(new Button('Flip', PX + 300, y1, 130, h, () => { this.flipped = !this.flipped; }, { key: 'F', size: 17 }));
+      this.btnHint = this.buttons.add(new Button('Hint', PX + 20, y1, 114, h, () => this.requestHint(), { key: 'H', size: 17 }));
+      this.btnUndo = this.buttons.add(new Button('Undo', PX + 140, y1, 114, h, () => this.undo(), { key: 'U', size: 17 }));
+      this.btnFlip = this.buttons.add(new Button('Flip', PX + 370, y1, 60, h, () => { this.flipped = !this.flipped; }, { key: 'F', size: 15 }));
+      this.btnThreats = this.buttons.add(new Button('Threats', PX + 260, y1, 104, h, () => { this.showThreats = !this.showThreats; this.btnThreats.toggled = this.showThreats; this.setCoach(this.showThreats ? 'Threat view on: a red frame marks your pieces that can be won.' : 'Threat view off.', 'info'); }, { key: 'T', size: 15 }));
+      this.btnThreats.toggled = this.showThreats;
       this.btnExport = this.buttons.add(new Button('Export PGN', PX + 20, y2, 200, h, () => this.exportPGN(), { key: 'Ctrl+S', size: 17 }));
       this.btnMenu = this.buttons.add(new Button('Menu', PX + 230, y2, 200, h, () => this.setPaused(true), { key: 'Esc', size: 17 }));
     }
@@ -169,12 +177,31 @@
 
     buildOverButtons() {
       this.overButtons.clear();
-      const y = 518, w = 150, h = 46;
+      const y = 582, w = 150, h = 46;
       const x0 = BX + BSIZE / 2 - (w * 2 + 12) / 2;
       this.overButtons.add(new Button('Review Board', x0, y, w, h, () => { this.showOver = false; }, { size: 16 }));
       this.overButtons.add(new Button('Export PGN', x0 + w + 12, y, w, h, () => this.exportPGN(), { size: 16 }));
       this.overButtons.add(new Button('New Game', x0, y + h + 12, w, h, () => this.app.switchTo('setup', {}), { primary: true, size: 16 }));
       this.overButtons.add(new Button('Main Menu', x0 + w + 12, y + h + 12, w, h, () => this.app.switchTo('title', {}), { size: 16 }));
+      if (this.worst && this.worst.delta >= 120 && this.result && this.result.winner !== this.playerColor) this.overButtons.add(new Button(`Replay from move ${Math.floor(this.worst.ply / 2) + 1}`, x0, y - h - 8, w * 2 + 12, h, () => this.replayTurningPoint(), { size: 16 }));
+    }
+
+    replayTurningPoint() {
+      const ply = this.worst && this.worst.ply;
+      if (ply == null || ply >= this.record.length) return;
+      this.cancelEngine();
+      const san = this.worst.san;
+      while (this.record.length > ply) this.popMove();
+      this.undos++;
+      this.anims = []; this.fades = []; this.hint = null; this.selected = -1; this.promo = null; this.drag = null;
+      this.lastAIScore = null; this.result = null; this.showOver = false; this.overTimer = -1; this.worst = null;
+      const last = this.record[this.record.length - 1];
+      this.lastMove = last ? { from: last.move.from, to: last.move.to } : null;
+      this.listScroll = Infinity;
+      this.app.sound.play('undo');
+      this.setCoach(`Here is where it turned. Last time you played ${san}. Find something better — this replay is practice and is not scored.`, 'hint');
+      this.autosave();
+      if (!this.playerTurn) this.requestAIMove();
     }
 
     // ------------------------------------------------------------------ game state
@@ -312,12 +339,14 @@
         this.app.saveHighScores();
       }
       this.scored = true;
+      if (win && !this.undos) window.CC.design.markBeaten(this.level);
       this.finalInfo = { win, draw, points, rank };
       this.app.writeSavegame(null);
       setTimeout(() => this.app.sound.play(win ? 'win' : draw ? 'draw' : 'lose'), 350);
       if (win) this.confetti();
       if (result.reason === 'checkmate') {
-        this.setCoach(win ? 'Checkmate! Brilliant finish — the coach is impressed.' : 'Checkmated. Undo a few moves to see where it went wrong, or export the PGN to study it.', win ? 'good' : 'bad');
+        const c = window.CC.design.COACHES[this.level];
+        this.setCoach(`${c.name}: “${win ? c.loss : c.win}”`, win ? 'good' : 'bad');
       } else if (draw) {
         this.setCoach(`Draw by ${result.reason}.`, 'info');
       }
@@ -351,6 +380,8 @@
         moves: this.record.map((r) => r.uci),
         hints: this.hints,
         undos: this.undos,
+      worst: this.worst,
+      best: this.best,
         elapsed: this.elapsed,
         startedAt: this.startedAt,
       });
@@ -390,6 +421,12 @@
       // Coach feedback on the player's previous move: compare engine evals before/after it.
       const lastPlayer = this.record.length ? this.record[this.record.length - 1] : null;
       let coached = false;
+      if (lastPlayer && lastPlayer.mover === this.playerColor && this.lastAIScore !== null &&
+          Math.abs(res.score) < AI.MATE - 1000 && Math.abs(this.lastAIScore) < AI.MATE - 1000) {
+        const swing = res.score - this.lastAIScore, ply = this.record.length - 1;
+        if (swing >= 120 && (!this.worst || swing > this.worst.delta)) this.worst = { delta: swing, ply, san: lastPlayer.san };
+        if (swing <= -120 && (!this.best || -swing > this.best.delta)) this.best = { delta: -swing, ply, san: lastPlayer.san };
+      }
       if (this.app.settings.coachTips && lastPlayer && lastPlayer.mover === this.playerColor && this.lastAIScore !== null &&
           Math.abs(res.score) < AI.MATE - 1000 && Math.abs(this.lastAIScore) < AI.MATE - 1000) {
         const delta = res.score - this.lastAIScore; // positive = player's move helped the AI
@@ -421,7 +458,9 @@
         else if (youCp > -300) verdict = 'The coach is a bit better.';
         else verdict = 'The coach is clearly better — look for counterplay.';
         if (this.pos.inCheck()) verdict = 'You are in check! ' + verdict;
-        this.setCoach(`Coach played ${san}. ${verdict}`, 'info');
+        const c = window.CC.design.COACHES[this.level], tookQueen = m.captured && typeOf(m.captured) === QUEEN;
+        const said = tookQueen ? c.queen : this.pos.inCheck() ? c.check : '';
+        this.setCoach(said ? `${c.name} played ${san}: “${said}”` : `${c.name} played ${san}. ${verdict}`, 'info');
       }
     }
 
@@ -628,6 +667,7 @@
     draw(ctx) {
       this.drawEvalBar(ctx);
       this.drawBoard(ctx);
+      this.drawThreats(ctx);
       this.drawPanel(ctx);
       this.drawParticles(ctx);
       if (this.promo) this.drawPromo(ctx);
@@ -636,7 +676,7 @@
     }
 
     /** Upright, the pause and game over cards fill the screen by themselves: where they are drawn, or nothing. */
-    card() { return this.paused ? [440, 120, 400, 580] : this.showOver && this.result ? [BX + BSIZE / 2 - 214, 214, 428, 432] : null; }
+    card() { return this.paused ? [440, 120, 400, 580] : this.showOver && this.result ? [BX + BSIZE / 2 - 214, 124, 428, 572] : null; }
 
     /** Draws the game without its card, then hands back what draws the card. */
     uncovered(draw) {
@@ -792,6 +832,14 @@
       }
     }
 
+    drawThreats(ctx) {
+      if (!this.showThreats || this.result) return;
+      for (const sq of window.CC.design.threats(this.pos, this.playerColor)) {
+        const { x, y } = this.sqXY(sq);
+        ctx.strokeStyle = '#e0524a'; ctx.lineWidth = 5; ctx.strokeRect(x + 4, y + 4, TILE - 8, TILE - 8);
+      }
+    }
+
     drawArrow(ctx, from, to, color) {
       const a = this.sqXY(from), b = this.sqXY(to);
       const x1 = a.x + TILE / 2, y1 = a.y + TILE / 2, x2 = b.x + TILE / 2, y2 = b.y + TILE / 2;
@@ -831,7 +879,9 @@
         ctx.strokeStyle = 'rgba(224,168,79,0.6)'; ctx.lineWidth = 1.5; ctx.stroke();
       };
       chip(PX + 30, PY + 32, aiColor);
-      ui.text(ctx, `Coach AI · ${lvl.name}`, PX + 48, PY + 32, { size: 18, weight: 700 });
+      const D = window.CC.design, who = D.COACHES[this.level];
+      ui.text(ctx, `${who.name} ${who.title} · ${lvl.name}`, PX + 48, PY + 32, { size: 18, weight: 700 });
+      if (!this.thinking) D.portrait(ctx, this.app, this.level, PX + PW - 66, PY + 8, 44);
       if (this.thinking) {
         const cx = PX + PW - 34, cy = PY + 32;
         ctx.save(); ctx.translate(cx, cy); ctx.rotate(this.time * 6);
@@ -841,7 +891,7 @@
       }
       chip(PX + 30, PY + 62, this.playerColor);
       ui.text(ctx, `You · ${this.playerColor === WHITE ? 'White' : 'Black'}`, PX + 48, PY + 62, { size: 16, color: COLORS.textDim });
-      ui.text(ctx, fmtTime(this.elapsed), PX + PW - 22, PY + 62, { size: 16, weight: 600, align: 'right', color: COLORS.textDim });
+      ui.text(ctx, fmtTime(this.elapsed), PX + PW - 78, PY + 62, { size: 16, weight: 600, align: 'right', color: COLORS.textDim });
 
       // Status
       let status, scolor = COLORS.text;
@@ -855,6 +905,8 @@
       else if (this.pos.inCheck()) { status = 'Check! Your move'; scolor = COLORS.danger; }
       else status = 'Your move';
       ui.text(ctx, status, PX + 22, PY + 104, { size: 26, weight: 700, font: SERIF, color: scolor });
+      const book = D.opening(this.record);
+      if (book) ui.text(ctx, book, PX + PW - 22, PY + 106, { size: 13, align: 'right', color: COLORS.textDim });
 
       // Coach box
       const cy = PY + 126, ch = 84;
@@ -888,6 +940,8 @@
       };
       drawCaps(this.captured[this.playerColor], capY, 'You took', diff);
       drawCaps(this.captured[aiColor], capY + 32, 'Coach took', -diff);
+
+      D.drawGoals(ctx, this, PX + 22, PY + 298, PW - 44);
 
       // Move list
       ui.text(ctx, 'Moves', PX + 22, LIST_Y - 14, { size: 13, weight: 700, color: COLORS.textDim });
@@ -967,7 +1021,7 @@
       ctx.globalAlpha = a;
       ctx.fillStyle = 'rgba(10,8,6,0.6)';
       if (!this.app.tall) ctx.fillRect(BX - 12, BY - 12, BSIZE + 24, BSIZE + 24);
-      const w = 420, h = 400, x = BX + BSIZE / 2 - w / 2, y = 240 - (1 - a) * 20;
+      const w = 420, h = 540, x = BX + BSIZE / 2 - w / 2, y = 150 - (1 - a) * 20;
       ui.panel(ctx, x, y, w, h, 20);
       const r = this.result, info = this.finalInfo || {};
       const head = r.winner === -1 ? 'Draw' : r.winner === this.playerColor ? 'Victory!' : 'Defeat';
@@ -983,6 +1037,10 @@
         ui.text(ctx, r.winner === -1 ? 'Practice game: no score' : this.app.touch ? 'Undo to try again from your mistake' : 'Undo (U) to try again from your mistake', x + w / 2, y + 160, { size: 16, align: 'center', color: COLORS.textDim });
       }
       ui.text(ctx, `${Math.ceil(this.record.length / 2)} moves · ${fmtTime(this.elapsed)} · ${this.hints} hints · ${this.undos} undos`, x + w / 2, y + 222, { size: 14, align: 'center', color: COLORS.textDim });
+      let ly = y + 248;
+      window.CC.design.goals(this).forEach((g) => { ui.text(ctx, `${g.state === 'done' ? '✓' : '✗'}  ${g.text}`, x + w / 2, ly, { size: 14, align: 'center', color: g.state === 'done' ? COLORS.accent2 : COLORS.textDim }); ly += 20; });
+      if (this.best) { ui.text(ctx, `Best move: ${Math.floor(this.best.ply / 2) + 1}. ${this.best.san} (+${(this.best.delta / 100).toFixed(1)})`, x + w / 2, ly + 8, { size: 14, align: 'center', color: COLORS.accent2 }); ly += 22; }
+      if (this.worst) ui.text(ctx, `Turning point: ${Math.floor(this.worst.ply / 2) + 1}. ${this.worst.san} (−${(this.worst.delta / 100).toFixed(1)})`, x + w / 2, ly + 8, { size: 14, align: 'center', color: COLORS.danger });
       this.overButtons.draw(ctx);
       ctx.restore();
     }
@@ -1112,6 +1170,7 @@
       if (k === 'h') { this.requestHint(); return true; }
       if (k === 'u') { this.undo(); return true; }
       if (k === 'f') { this.flipped = !this.flipped; return true; }
+      if (k === 't' && this.btnThreats) { this.btnThreats.onClick(); this.btnThreats.toggled = this.showThreats; return true; }
       if (k === 'n' && this.result) { this.app.switchTo('setup', {}); return true; }
       return false;
     }

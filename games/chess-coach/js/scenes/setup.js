@@ -40,7 +40,7 @@
       });
       this.levelBtns = [];
       window.ChessAI.LEVELS.forEach((lvl, i) => {
-        const b = new Button(lvl.name, tall ? 420 + (i % 2) * 228 : 340 + i * 155, tall ? 400 + (i >> 1) * 64 : 400, tall ? 212 : 140, 52, () => { this.level = i; this.sync(); });
+        const b = new Button(window.CC.design.COACHES[i].name, tall ? 420 + (i % 2) * 228 : 340 + i * 155, tall ? 400 + (i >> 1) * 64 : 420, tall ? 212 : 140, 52, () => { this.level = i; this.sync(); });
         this.levelBtns.push(this.buttons.add(b));
       });
       this.buttons.add(new Button('Back', 440, 620 + this.low, 180, 56, () => this.app.switchTo('title', {}), { key: 'Esc' }));
@@ -70,18 +70,19 @@
       if (this.app.tall) ui.panel(ctx, 384, 90, 512, 702, 22); else ui.panel(ctx, 300, 90, 680, 640, 22);
       ui.text(ctx, 'New Game', 640, 150, { size: 46, weight: 700, font: SERIF, align: 'center', color: COLORS.accent });
       ui.text(ctx, 'Play as', 640, 222, { size: 18, align: 'center', color: COLORS.textDim });
-      ui.text(ctx, 'Opponent strength', 640, 372, { size: 18, align: 'center', color: COLORS.textDim });
-      ui.text(ctx, LEVEL_INFO[this.level], 640, 488 + low, { size: 17, align: 'center' });
-      // difficulty pips
-      for (let i = 0; i < 4; i++) {
-        ctx.beginPath();
-        ctx.arc(610 + i * 20, 520 + low, 6, 0, Math.PI * 2);
-        ctx.fillStyle = i <= this.level ? COLORS.accent : 'rgba(255,255,255,0.12)';
-        ctx.fill();
-      }
+      ui.text(ctx, 'Choose your opponent — climb the ladder', 640, 330, { size: 18, align: 'center', color: COLORS.textDim });
+      const D = window.CC.design, c = D.COACHES[this.level], done = D.beaten();
+      if (!this.app.tall) D.COACHES.forEach((o, i) => { D.portrait(ctx, this.app, i, 376 + i * 155, 346, 68); if (done.includes(i)) ui.text(ctx, '✓', 452 + i * 155, 380, { size: 24, weight: 700, color: COLORS.accent2 }); });
+      else D.portrait(ctx, this.app, this.level, 616, 340, 48);
+      ui.text(ctx, `${c.name} ${c.title} · ${window.ChessAI.LEVELS[this.level].name}${done.includes(this.level) ? ' · beaten ✓' : ''}`, 640, 488 + low + (this.app.tall ? 22 : 6), { size: 18, weight: 700, align: 'center', color: COLORS.accent });
+      ui.text(ctx, c.story, 640, 520 + low + (this.app.tall ? 14 : 4), { size: 15, align: 'center' });
+      ui.text(ctx, LEVEL_INFO[this.level], 640, 546 + low + (this.app.tall ? 10 : 2), { size: 13, align: 'center', color: COLORS.textDim });
       const lvl = window.ChessAI.LEVELS[this.level];
-      ui.text(ctx, `Win to score up to ${(lvl.base + 1000).toLocaleString()} points`, 640, 556 + low, { size: 14, align: 'center', color: COLORS.textDim });
+      ui.text(ctx, `Win to score up to ${(lvl.base + 1000).toLocaleString()} points`, 640, 584 + low, { size: 14, align: 'center', color: COLORS.textDim });
       this.buttons.draw(ctx);
+      // a picture of each colour choice
+      const king = (color, x) => ctx.drawImage(this.app.pieces.get(6 | color, 34), x, 259, 34, 34);
+      king(0, 408); king(0, 571); king(8, 675); king(8, 738);
     }
 
     mouseMove(x, y) { return this.buttons.mouseMove(x, y); }
