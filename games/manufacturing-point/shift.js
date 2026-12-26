@@ -46,7 +46,7 @@ const UPS=[
  {id:'spd',n:'Faster drives',d:'The whole line runs 5% faster.',c:[300,600,1000]}];
 const up=id=>sv.up[id]||0;
 const starsTotal=()=>SHIFTS.reduce((a,s)=>a+(sv.stars[s.id]||0),0);
-const unlocked=i=>i===0||(sv.stars[SHIFTS[i-1].id]||0)>0;
+const unlocked=i=>i===0||window.GK_ALL||(sv.stars[SHIFTS[i-1].id]||0)>0;
 /* plants a shift can run in: they make something, have at least six machines and are not one of the special sites */
 const runnable=p=>p&&p.rate>0&&p.id!=='llp'&&board(p).length>=6;
 function board(p){return (p.stations||[]).filter(s=>(!s.lv||s.lv==='L1')&&!/office|ncrcage|control|stores/.test(s.k)&&s.t&&s.t.length);}

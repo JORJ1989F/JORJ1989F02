@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="critter-haven"></script>
+<script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="../shared/fonts/quiet-emoji.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="../shared/fonts/ink-icons.woff2" crossorigin>
@@ -7225,7 +7226,7 @@ exotic:Meerkat|Suricata suricatta|Southern Africa|0.6–1 kg|12–14 y|Least Con
         h('div', { class: 'row2' }, 'Marching pets:', sel, h('label', { class: 'small' }, h('input', { type: 'checkbox', checked: choice.mixed ? 'checked' : null, onchange: e => choice.mixed = e.target.checked }), ' Mixed-breed troupe')));
       const cards = h('div', { class: 'cards' });
       const starsMap = g.state.parade.stars || {};
-      PS.PARADE_LEVELS.forEach((L, i) => { const best = g.state.parade.best[i]; const locked = i > 0 && !g.state.creative && (g.state.parade.best[i - 1] || 0) < PS.PARADE_LEVELS[i - 1].need;
+      PS.PARADE_LEVELS.forEach((L, i) => { const best = g.state.parade.best[i]; const locked = i > 0 && !window.GK_ALL && !g.state.creative && (g.state.parade.best[i - 1] || 0) < PS.PARADE_LEVELS[i - 1].need;
         cards.append(h('div', { class: 'card', style: locked ? 'opacity:.45' : 'cursor:pointer', onclick: () => locked ? this.toast('🔒 Clear the previous level first') : this.startParade(i) }, h('span', { class: 'ic' }, locked ? '🔒' : ['🌳', '🌉', '⛏️', '🧱', '🎈', '🪜', '🚇', '🏆'][i]), h('div', { class: 'stars' }, '★'.repeat(starsMap[i] || 0) + '☆'.repeat(3 - (starsMap[i] || 0))), h('div', { class: 't' }, `${i + 1}. ${L.name}`), h('div', { class: 'd' }, L.hint), h('div', { class: 'row' }, h('span', { class: 'small' }, `Save ${L.need}/${L.count}`), best !== undefined ? h('span', { class: 'badge' + (best >= L.need ? ' good' : '') }, `Best ${best}`) : null))); });
       body.append(cards);
       this.openModal('🎈 Pet Parade', body);
