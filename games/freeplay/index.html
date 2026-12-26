@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 
 <title>FreePlay</title>
 <meta name="author" content="Jack Orville Rose Jr">
@@ -10,6 +10,77 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="style.css">
 <script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./js/f1.js">
+<link rel="modulepreload" href="./js/f2.js">
+<link rel="modulepreload" href="./js/f3.js">
+<link rel="modulepreload" href="./js/f4.js">
+<link rel="modulepreload" href="./js/f5.js">
+<link rel="modulepreload" href="./js/f6.js">
+<link rel="modulepreload" href="./js/f7.js">
+<link rel="modulepreload" href="./js/f8.js">
+<link rel="modulepreload" href="./js/x1.js">
+<link rel="modulepreload" href="./js/x2.js">
+<link rel="modulepreload" href="./js/x3.js">
+<link rel="modulepreload" href="./js/x4.js">
+<link rel="modulepreload" href="./js/x5.js">
+<link rel="modulepreload" href="./js/look.js">
+<link rel="modulepreload" href="./js/core.js">
+<link rel="modulepreload" href="./js/kit.js">
+<link rel="modulepreload" href="./js/things.js">
+<link rel="modulepreload" href="./js/station.js">
+<link rel="modulepreload" href="./js/audio.js">
+<link rel="modulepreload" href="./js/beasts.js">
+<link rel="modulepreload" href="./vendor/three/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three/addons/postprocessing/Pass.js">
+<link rel="modulepreload" href="./js/term.js">
+<link rel="modulepreload" href="./js/film.js">
+<link rel="modulepreload" href="./js/pinball.js">
+<link rel="modulepreload" href="./js/mini.js">
+<link rel="modulepreload" href="./js/extra.js">
+<link rel="modulepreload" href="./js/pals.js">
+<link rel="modulepreload" href="./js/stars.js">
+<link rel="modulepreload" href="./vendor/three/addons/geometries/RoundedBoxGeometry.js">
+<link rel="preload" as="font" type="font/woff2" href="./fonts/bungee.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/familjen.woff2" crossorigin>
+<link rel="preload" as="image" href="./tex/brush_c.webp" fetchpriority="low">
+<link rel="prefetch" href="./tex/grass_c.webp">
+<link rel="prefetch" href="./tex/grass_n.webp">
+<link rel="prefetch" href="./tex/grass_o.webp">
+<link rel="prefetch" href="./tex/wear_c.webp">
+<link rel="prefetch" href="./tex/asphalt_c.webp">
+<link rel="prefetch" href="./tex/asphalt_n.webp">
+<link rel="prefetch" href="./tex/asphalt_o.webp">
+<link rel="prefetch" href="./tex/bark_c.webp">
+<link rel="prefetch" href="./tex/bark_n.webp">
+<link rel="prefetch" href="./tex/bark_o.webp">
+<link rel="prefetch" href="./tex/leaf_c.webp">
+<link rel="prefetch" href="./tex/leaf_n.webp">
+<link rel="prefetch" href="./tex/wood_c.webp">
+<link rel="prefetch" href="./tex/wood_n.webp">
+<link rel="prefetch" href="./tex/wood_o.webp">
+<link rel="prefetch" href="./tex/cloth_c.webp">
+<link rel="prefetch" href="./tex/cloth_n.webp">
+<link rel="prefetch" href="./tex/cloth_o.webp">
+<link rel="prefetch" href="./tex/concrete_c.webp">
+<link rel="prefetch" href="./tex/concrete_n.webp">
+<link rel="prefetch" href="./tex/concrete_o.webp">
+<link rel="prefetch" href="./tex/marble_c.webp">
+<link rel="prefetch" href="./tex/marble_n.webp">
+<link rel="prefetch" href="./tex/marble_o.webp">
+<link rel="prefetch" href="./tex/dirt_c.webp">
+<link rel="prefetch" href="./tex/dirt_n.webp">
+<link rel="prefetch" href="./tex/dirt_o.webp">
+<link rel="prefetch" href="./tex/frond_c.webp">
+<link rel="prefetch" href="./tex/frond_n.webp">
+<link rel="prefetch" href="./tex/cobble_c.webp">
+<link rel="prefetch" href="./tex/cobble_n.webp">
+<link rel="prefetch" href="./tex/cobble_o.webp">
+<link rel="prefetch" href="./tex/brick_c.webp">
+<link rel="prefetch" href="./tex/brick_n.webp">
+<link rel="prefetch" href="./tex/brick_o.webp">
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 </head>
 <body data-mode="title">
 <canvas id="view" aria-label="3D view of the tower"></canvas>

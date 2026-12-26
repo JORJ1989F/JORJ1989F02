@@ -8,7 +8,7 @@
 
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23e8a33d%27/%3E%3C/svg%3E">
 <!-- Manufacturing Point Plant Simulator — Release 2.1. Produced by Jack Orville Rose Jr. -->
-<meta charset="utf-8">
+<meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <script>/* build stamp: if a newer build is on the server than this (possibly cached) page, reload once with a cache-busting query */
 window.MP_BUILD='2026-12-26-r65';window.MP_RELEASE='2.2.0';window.MP_UPDATED='2026-12-23T00:55:00Z';(function(){try{fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null;}).then(function(j){if(!j||!j.build||j.build===window.MP_BUILD)return;var k='mp.reloadFor';if(sessionStorage.getItem(k)===j.build)return;sessionStorage.setItem(k,j.build);var u=new URL(location.href);u.searchParams.set('b',j.build);location.replace(u.toString());}).catch(function(){});}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -206,6 +206,16 @@ document.addEventListener('DOMContentLoaded',function(){var sel=document.getElem
  var note;try{note=sessionStorage.getItem('mp.gpu.note');sessionStorage.removeItem('mp.gpu.note');}catch(e){}
  if(note)setTimeout(function(){if(window.SIM&&SIM.toast)SIM.toast('WebGPU could not start here, so the game is using WebGL','warn');},4000);});})();
 </script>
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="modulepreload" href="./vendor/three-r187/build/three.core.min.js">
+<link rel="modulepreload" href="./vendor/three-r187/build/three.module.min.js">
+<link rel="preload" as="script" href="./dist/learn.js?v=2026-12-26-r65">
+<link rel="preload" as="font" type="font/woff2" href="./offline-fonts/roboto.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./offline-fonts/bigshoulders-700.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../shared/ink-emoji/ink-emoji.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../shared/fonts/ink-icons.woff2" crossorigin>
+<style>#loader{transition-duration:.15s!important;transition-delay:0s!important}</style>
+<!-- /speed -->
 <style>body.ty-on>*:not(#ty):not(#ty-cv):not(#ty-end):not(.ty-float):not(#ll-scrub):not(#ty-setup):not(#kp-story):not(#ll):not(#ll-out):not(#modal):not(#ty-nav):not(#ty-tip):not(#kpn-btn):not(#kpn-toast):not(#ll-cap):not(#mp-grip):not(#mp-phone):not(#qu-ov):not(#mpw-bar):not(#mp-uictl):not(#mp-setup):not(#qu-load):not(script):not(style){display:none!important}</style>
 <link rel="stylesheet" href="dist/app.css?v=2026-12-26-r65">
 <style>/* start screen campus picker (also injected by mp-start.js) */#kp-campbox{max-width:620px;margin:0 auto 22px;text-align:left;background:#10161bcc;border:1px solid #2b3744;border-left:4px solid #ffcf1f;border-radius:10px;padding:12px 14px;backdrop-filter:blur(6px)}#kp-campbox label{display:block;margin-bottom:6px}#kp-campbox label small{color:#8e9aa3;margin-left:6px}#kp-campbox input,#kp-campbox select{width:100%;box-sizing:border-box;background:#0b1014;color:#e7ecef;border:1px solid #2b3744;border-radius:8px;padding:9px 10px;font:inherit;margin-bottom:6px}#kp-campinfo{color:#b7c2ca;font-size:14px;min-height:38px}#kp-campinfo small{color:#8e9aa3}</style>

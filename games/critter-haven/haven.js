@@ -72,5 +72,5 @@
       this.grassNode = new Node('grass', this.R.createMesh(at(G.blade(), [0, 0, 0], null, [.6, 1, .6])), { type: 'grass' }); this.grassNode.mesh.noCull = true;
     }
   };
-  const S = PS.Splash; S.show = function () { const el = PS.h('div', { id: 'splash', class: 'haven' }, PS.h('h1', null, 'Critter Haven'), PS.h('div', { class: 'sub' }, 'Opening the garden gate'), PS.h('div', { class: 'load' }, PS.h('i'))); document.body.appendChild(el); this.el = el; this.bar = el.querySelector('.load i'); return el; }; S.ready = function () { this.progress(1); const el = this.el; setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 650); }, 250); };
+  const S = PS.Splash; S.show = function () { const el = PS.h('div', { id: 'splash', class: 'haven' }, PS.h('h1', null, 'Critter Haven'), PS.h('div', { class: 'sub' }, 'Opening the garden gate'), PS.h('div', { class: 'load' }, PS.h('i'))); document.body.appendChild(el); this.el = el; this.bar = el.querySelector('.load i'); return el; }; S.ready = function () { this.progress(1); const el = this.el; setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 650); }, 20); };
 })(window.PS);

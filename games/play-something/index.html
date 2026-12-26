@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="ps2">
-<head>
+<head><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <script src="dos.js"></script><script src="pad.js"></script><script>/* Jack's Projects: this app and its games keep their saved data under "play:", so "erase all" can't touch the other apps */
 window.__ns=function(w){try{var real=w.localStorage,P='play:',own=Object.prototype.hasOwnProperty,keys=function(){var r=[];for(var i=0;i<real.length;i++){var k=real.key(i);if(k&&k.indexOf(P)===0)r.push(k.slice(P.length))}return r},
 api={getItem:function(k){return real.getItem(P+k)},setItem:function(k,v){real.setItem(P+k,String(v))},removeItem:function(k){real.removeItem(P+k)},clear:function(){keys().forEach(function(k){real.removeItem(P+k)})},key:function(i){var a=keys();return i<a.length?a[i]:null}},
@@ -546,7 +546,40 @@ window.setInterval=function(){var id=si.apply(window,arguments);T.i.push(id);ret
 window.requestAnimationFrame=function(f){var id=raf.call(window,f);T.r.push(id);return id};
 if(window.ResizeObserver){var RO=window.ResizeObserver;window.ResizeObserver=function(cb){var o=new RO(cb);T.o.push(o);return o};window.ResizeObserver.prototype=RO.prototype}
 window.__clean=function(){T.w.forEach(function(x){window.removeEventListener(x[0],x[1],x[2])});T.t.forEach(clearTimeout);T.i.forEach(clearInterval);T.r.forEach(cancelAnimationFrame);T.o.forEach(function(o){try{o.disconnect()}catch(e){}});T.w=[];T.t=[];T.i=[];T.r=[];T.o=[]}})();</script><script>window.__implt0=Date.now();(function f(n){setTimeout(function(){if(window.__ps2||n>240&&document.readyState==="complete")document.documentElement.classList.add("implr");else f(n+1)},n?250:7000)})(0)</script>
-<meta charset="utf-8"><script id="qastore">/* Runs first on the home screen: drop or repair damaged saved data, and watch for updates. */
+<meta charset="utf-8">
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="preload" as="image" href="./real/u-hide.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-walnut.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-back.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-well.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-paper.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-book.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-brass.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-knob.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-nameplate.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-label.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/u-shelf.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/klondike.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/break.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/freecell.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/golf.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/jewel.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/sudoku.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/wordsearch.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/mahjong.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/acesup.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/spider.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/yukon.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/thieves.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/scorpion.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/bakers.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/canfield.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/eightoff.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/castle.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/calc.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./real/c/simon.webp" fetchpriority="low">
+<!-- /speed -->
+<script id="qastore">/* Runs first on the home screen: drop or repair damaged saved data, and watch for updates. */
 (function(){
 function obj(v){return !!v&&typeof v==='object'&&!Array.isArray(v)}
 try{

@@ -1,5 +1,39 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Quiltwake</title><meta name="author" content="Jack Orville Rose Jr"><!-- Produced by Jack Orville Rose Jr -->
+<html lang="en"><head><meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="preload" as="script" href="../duskbell/lib/three.min.js">
+<link rel="preload" as="script" href="../duskbell/js/data.js">
+<link rel="preload" as="script" href="../duskbell/js/combat.js">
+<link rel="preload" as="script" href="../duskbell/js/story.js">
+<link rel="preload" as="script" href="../duskbell/js/audio.js">
+<link rel="preload" as="script" href="../duskbell/js/gfx.js">
+<link rel="preload" as="script" href="../duskbell/js/surface.js">
+<link rel="preload" as="script" href="../duskbell/js/forms.js">
+<link rel="preload" as="script" href="../duskbell/js/scenery.js">
+<link rel="preload" as="script" href="../duskbell/js/models.js">
+<link rel="preload" as="script" href="../duskbell/js/world.js">
+<link rel="preload" as="script" href="../duskbell/js/tide-data.js">
+<link rel="preload" as="script" href="../duskbell/js/quilt-data.js">
+<link rel="preload" as="script" href="../duskbell/js/tide-combat.js">
+<link rel="preload" as="script" href="../duskbell/js/tide-world.js">
+<link rel="preload" as="script" href="../duskbell/js/quilt-combat.js">
+<link rel="preload" as="script" href="../duskbell/js/quilt-world.js">
+<link rel="preload" as="script" href="../duskbell/js/packs.js">
+<link rel="preload" as="script" href="../duskbell/js/tide-models.js">
+<link rel="preload" as="script" href="../duskbell/js/quilt-models.js">
+<link rel="preload" as="script" href="../duskbell/js/ui.js">
+<link rel="preload" as="script" href="../duskbell/js/battle.js">
+<link rel="preload" as="script" href="../duskbell/js/tide-play.js">
+<link rel="preload" as="script" href="../duskbell/js/quilt-play.js">
+<link rel="preload" as="script" href="../duskbell/js/game.js">
+<link rel="preload" as="font" type="font/woff2" href="../duskbell/fonts/grenze-gotisch-latin-800-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../duskbell/fonts/alegreya-sans-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../duskbell/fonts/baloo-2-latin-800-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../duskbell/fonts/modak-latin-400-normal.woff2" crossorigin>
+<style>.loading{transition-duration:.15s!important;transition-delay:0s!important}</style>
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
+<title>Quiltwake</title><meta name="author" content="Jack Orville Rose Jr"><!-- Produced by Jack Orville Rose Jr -->
 <meta name="description" content="Climb into a dreaming quilt, change costume in mid-fight and wake a village that has slept for eleven weeks, in a turn-based adventure.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>const q = new URLSearchParams(location.search); q.set('game', 'quiltwake'); location.replace('../duskbell/index.html?' + q + location.hash)</script>

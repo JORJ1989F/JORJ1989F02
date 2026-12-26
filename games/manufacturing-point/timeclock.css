@@ -8,8 +8,8 @@
   --shout:'Barlow Condensed',Impact,sans-serif
 }
 /* one-colour icons for every pictogram in the game, in whatever ink the text is using */
-@font-face{font-family:Barlow;src:url(../shared/fonts/ink-icons.woff2) format('woff2');unicode-range:U+2139,U+200D,U+20E3,U+231A-23FA,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+1F000-1FAFF}
-@font-face{font-family:'Barlow Condensed';src:url(../shared/fonts/ink-icons.woff2) format('woff2');unicode-range:U+2139,U+200D,U+20E3,U+231A-23FA,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+1F000-1FAFF}
+@font-face{font-display:swap;font-family:Barlow;src:url(../shared/fonts/ink-icons.woff2) format('woff2');unicode-range:U+2139,U+200D,U+20E3,U+231A-23FA,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+1F000-1FAFF}
+@font-face{font-display:swap;font-family:'Barlow Condensed';src:url(../shared/fonts/ink-icons.woff2) format('woff2');unicode-range:U+2139,U+200D,U+20E3,U+231A-23FA,U+2600-27BF,U+2B00-2BFF,U+FE0F,U+1F000-1FAFF}
 /* ---- start screen ---- */
 #kp-start{background:var(--enamel);color:var(--ink)}#kp-start #mp-bg,#kp-start #mp-gear{display:none}
 #kp-start #kp-splash{width:min(1360px,100%);min-height:100%;padding:34px 44px 18px;margin:0 auto;display:grid;grid-template-columns:330px minmax(0,1fr);grid-template-rows:auto auto auto 1fr auto auto;column-gap:52px;text-align:left}

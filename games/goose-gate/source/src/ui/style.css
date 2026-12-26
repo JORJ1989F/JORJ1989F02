@@ -1,8 +1,8 @@
 /* Goose Gate. Produced by Jack Orville Rose Jr. One idea for every screen: a farm-market crossing sign with goose tallies painted by hand. Square corners everywhere. */
 @font-face{font-family:Bungee;src:url(/fonts/bungee.woff2) format('woff2');font-display:block}
-@font-face{font-family:Rubik;font-weight:400;src:url(/fonts/rubik400.woff2) format('woff2')}
-@font-face{font-family:Rubik;font-weight:600;src:url(/fonts/rubik600.woff2) format('woff2')}
-@font-face{font-family:Rubik;font-weight:800;src:url(/fonts/rubik800.woff2) format('woff2')}
+@font-face{font-display:swap;font-family:Rubik;font-weight:400;src:url(/fonts/rubik400.woff2) format('woff2')}
+@font-face{font-display:swap;font-family:Rubik;font-weight:600;src:url(/fonts/rubik600.woff2) format('woff2')}
+@font-face{font-display:swap;font-family:Rubik;font-weight:800;src:url(/fonts/rubik800.woff2) format('woff2')}
 :root{--tar:#1A1512;--lemon:#FFE14D;--chalk:#F5F5F0;--ember:#F0643C;--tar2:#2a221d;--u:clamp(16px,min(1.76vh,1.32vw)*var(--tx,1),44px);--gap:.6em}
 *{box-sizing:border-box;margin:0;border-radius:0!important;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--tar);color:var(--chalk);font:400 var(--u)/1.4 Rubik,sans-serif;-webkit-user-select:none;user-select:none;touch-action:none;overscroll-behavior:none}

@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8">
+<head><meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="preload" as="font" type="font/woff2" href="../shared/ink-emoji/ink-emoji.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/sansita-latin-800-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/atkinson-hyperlegible-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/atkinson-hyperlegible-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/sansita-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="../shared/surf/detail.jpg" crossorigin fetchpriority="low">
+<style>#splash{transition-duration:.15s!important;transition-delay:0s!important}</style>
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Zoo Garden</title>
@@ -6826,7 +6836,7 @@ const fmtSize = m => m < 0.1 ? (m * 100).toFixed(1) + ' cm' : m < 1 ? Math.round
   const hide = () => { if (gone) return; gone = true; clearInterval(iv); el.classList.add('out'); setTimeout(() => el.remove(), 700); };
   el.addEventListener('click', () => { if (performance.now() - t0 > 600) hide(); });
   window.addEventListener('keydown', () => { if (performance.now() - t0 > 600) hide(); }, { once: true });
-  window.addEventListener('load', () => setTimeout(hide, Math.max(300, 700 - (performance.now() - t0))));
+  window.addEventListener('load', () => setTimeout(hide, Math.max(20, 200 - (performance.now() - t0))));
   setTimeout(hide, 4200);
 })();
 

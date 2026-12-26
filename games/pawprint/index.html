@@ -1,6 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- Produced by Jack Orville Rose Jr --><meta charset="UTF-8">
+<head><!-- Produced by Jack Orville Rose Jr --><meta charset="UTF-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
+<!-- speed: made by speed/tune.mjs, do not edit by hand -->
+<link rel="preload" as="style" href="./fonts/fonts.css">
+<link rel="preload" as="font" type="font/woff2" href="../shared/fonts/ink-icons.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="../shared/fonts/quiet-emoji.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/chivo-latin-900-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/gochi-hand-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/chivo-latin-700-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="./fonts/chivo-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="../shared/surf/detail.jpg" crossorigin fetchpriority="low">
+<style>#splash{transition-duration:.15s!important;transition-delay:0s!important}</style>
+<script>/* keeps downloaded files for the next visit, see speed-sw.js */if(/\.github\.io$/.test(location.hostname)&&'serviceWorker'in navigator)addEventListener('load',function(){setTimeout(function(){navigator.serviceWorker.register('../speed-sw.js',{scope:'./'}).then(function(){return navigator.serviceWorker.ready}).then(function(r){setTimeout(function(){r.active&&r.active.postMessage({keep:performance.getEntriesByType('resource').map(function(e){return e.name})})},4000)}).catch(function(){})},2500)})</script>
+<!-- /speed -->
 
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>PawPrint — 3D Pet Simulator</title>
@@ -965,7 +977,7 @@ if(!localStorage.getItem("pp_gfx")){gfx=autoDetect();localStorage.setItem("pp_gf
 setInterval(()=>{if(document.hidden&&Game.S&&!V.paused)Game.tick(1)},1000);
 if(Game.S)migrate(Game.S);V.cb();V.big();if(SET.music)addEventListener("pointerdown",()=>music(true),{once:true});
 buildPet({sp:"cat",breed:"Maine Coon"});UI.open("title");
-setTimeout(()=>{const l=$("load");l.style.transition="opacity .5s";l.style.opacity=0;setTimeout(()=>l.style.display="none",500)},300);
+setTimeout(()=>{const l=$("load");l.style.transition="opacity .18s";l.style.opacity=0;setTimeout(()=>l.style.display="none",200)},30);
 
 </script>
 <script>
@@ -1456,7 +1468,7 @@ body.mobile .lgrid{grid-template-columns:1fr 1fr}
  s.innerHTML=`<div class="logo"><i style="left:38px;top:58px;width:44px;height:40px"></i><i style="left:14px;top:30px;width:20px;height:24px"></i><i style="left:40px;top:12px;width:18px;height:24px"></i><i style="left:64px;top:12px;width:18px;height:24px"></i><i style="left:88px;top:30px;width:20px;height:24px"></i></div>
  <h1>PawPrint</h1><div class="sub">${Object.keys(SPECIES).reduce((a,k)=>a+breedList(k).length,0)} animals · ${Object.keys(SPECIES).length} species · hands-on 3D care</div><div class="sbar"><i></i></div><div class="go" style="visibility:hidden">${matchMedia("(pointer:coarse)").matches?"Tap":"Click"} to start</div><div class="by">Produced by Jack Orville Rose Jr</div>`;
  document.body.appendChild(s);requestAnimationFrame(()=>s.querySelector(".sbar i").style.width="100%");setTimeout(()=>s.querySelector(".go").style.visibility="visible",1400);
- const go=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),600)};setTimeout(go,700);})();
+ const go=()=>{s.style.opacity=0;setTimeout(()=>s.remove(),600)};setTimeout(go,60);})();
 
 /* ---------- rebuild toolbar + dock ---------- */
 $("top").innerHTML=`<span id="money">$0</span>
