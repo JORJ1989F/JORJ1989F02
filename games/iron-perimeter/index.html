@@ -169,6 +169,13 @@ button.go:hover{background:#ff7a52}
 <div id="bar"></div>
 
 <script src="../shared/truelight.js" data-look='{"detail":0.6,"scale":0.2,"bump":0.5,"gloss":0.6,"ao":0.9,"radius":1.2,"reach":140,"bounce":0.4,"bloom":0.08,"clarity":0.22,"film":0.15,"calm":0.08,"sharp":0.2,"vig":0,"grain":0,"warm":0}'></script>
+<style>
+*,*::before,*::after{border-radius:0 !important}
+#cards button.art{position:relative;background-image:linear-gradient(90deg,rgba(42,21,28,.95) 40%,rgba(42,21,28,.25)),var(--pic);background-size:100% 100%,auto 100%;background-position:0 0,right center;background-repeat:no-repeat}
+#cards.four button.art{background-image:linear-gradient(90deg,rgba(42,21,28,.92) 30%,rgba(42,21,28,.1)),var(--pic)}
+#cards button em{position:absolute;right:4px;bottom:3px;font:800 20px/1 "Big Shoulders Display",Impact,sans-serif;font-style:normal;color:#ffd27a;text-shadow:0 1px 3px #000}
+.goal{display:block;color:var(--dim)}.goal.met{color:var(--ink)}
+</style>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
 <script type="module">
 const $=id=>document.getElementById(id);
@@ -948,7 +955,7 @@ const enemies=[],objs=[];
 const ET={dart:{hp:64,r:4.6,sc:100,sp:78,b:1.1},manta:{hp:430,r:12,sc:350,sp:42,b:2.4},stalker:{hp:400,r:8.5,sc:400,sp:13,b:2.1},carrier:{hp:4200,r:27,sc:3000,sp:16,b:6,boss:'Carrier'},spire:{hp:1250,r:17,sc:1500,sp:0,b:4.4},colossus:{hp:5200,r:24,sc:4000,sp:9,b:7,boss:'Colossus'},reactor:{hp:900,r:27,sc:1200,sp:0,b:4.6},core:{hp:4600,r:48,sc:6000,sp:0,b:11},mother:{hp:1e9,r:0,sc:0,sp:0,b:14},hive:{hp:1e9,r:0,sc:0,sp:0,b:14},nest:{hp:950,r:13,sc:1200,sp:0,b:4},skit:{hp:44,r:4,sc:80,sp:35,b:1},crawler:{hp:1350,r:13,sc:1500,sp:14.5,b:4.5},gatecore:{hp:1e9,r:0,sc:0,sp:0,b:14},warden:{hp:4800,r:21,sc:4500,sp:26,b:8,boss:'Warden'}};
 // Fixed guns face one way; the rail gun, vehicles and jets are attacked from every side
 const front=()=>G.p?.kind==='turret'&&!G.rail;
-function spawn(t,pos,o={}){const L=G.lv,c={...ET[t],sp:ET[t].sp*L.spd},e={t,c,hp:c.hp*(o.k||1)*(c.hp>1e8?1:L.hp),r:c.r,pos:pos.clone(),vel:V(),dir:V(0,0,1),yaw:0,bank:0,phase:'run',cd:rnd(1,2.6),ti:rnd(9),fl:0,...o};e.max=e.hp;
+function spawn(t,pos,o={}){const L=G.lv,c={...ET[t],sp:ET[t].sp*L.spd},e={t,c,hp:c.hp*(o.k||1)*(c.hp>1e8?1:L.hp),r:c.r,pos:pos.clone(),vel:V(),dir:V(0,0,1),yaw:0,bank:0,phase:'run',cd:rnd(1,2.6),ti:rnd(9),fl:0,...o};e.max=e.hp;firstContact(t);
   e.obj=t==='colossus'?alien.stalker():t==='hive'||t==='gatecore'?new THREE.Group():alien[t]();scene.add(e.obj);
   if(t==='stalker'||t==='colossus'){e.k=t==='colossus'?2.9:W.cfg.water?2:1;e.r=c.r*(t==='colossus'?1:e.k);e.obj.scale.setScalar(e.k);e.H=(W.cfg.water?17:9.5)*e.k;e.legs=[];
     for(let i=0;i<4;i++){const a=TAU*(i+.5)/4,L={a,f:V(),n:V(),o:V(),k:1,u:alien.leg(),l:alien.leg()};scene.add(L.u,L.l);e.legs.push(L)}
@@ -961,7 +968,7 @@ const home=(e,L,o)=>{const R=(W.cfg.water?11:12.5)*e.k,x=e.pos.x+Math.cos(L.a-e.
 function retarget(e){const o=objs.filter(o=>!o.dead);e.tg=o.length&&Math.random()<(e.t==='dart'?.42:e.t==='skit'?('jet heli'.includes(G.p?.kind)?1:.7):1)?(e.t==='manta'||e.t==='stalker'||e.t==='skit'?o.sort((a,b)=>a.pos.distanceToSquared(e.pos)-b.pos.distanceToSquared(e.pos))[0]:pick(o)):G.p}
 const nearest=(p,R)=>{let b=null,d=R*R;for(const e of enemies)if(!e.dead&&!e.hidden&&e.r){const q=e.pos.distanceToSquared(p);if(q<d){d=q;b=e}}return b};
 function hit(e,d,p){if(e.dead)return;if(e.shield){spark(p,[1,5,4]);return}if(G.mode==='g')d*=4;e.hp-=d;e.fl=.06;spark(p,e.r>15&&Math.random()<.5?TEAL:undefined);SFX.hit();G.hm=.14;if(e.hp<=0){G.km=.32;kill(e)}}
-function kill(e){e.dead=true;const c=e.c;rumble(.25+Math.min(c.b,6)*.1,.3,c.b>3?420:140);G.combo=Math.min(G.combo+1,40);G.comboT=4;const m=1+(G.combo-1)*.1,s=Math.round(c.sc*m*G.lv.score);G.score+=s;G.kills++;if(e.bounty)G.gotBounty=true;let ex='';if(G.mode==='t'&&!G.over){const q=Math.max(1,Math.round(({dart:2,skit:1,manta:4,stalker:4,crawler:8,carrier:15,warden:15,colossus:15}[e.t]||2)*Math.max(.35,1-G.time/260)));G.clock=Math.min(99,G.clock+q);ex=`  +${q} s`}
+function kill(e){e.dead=true;const c=e.c;rumble(.25+Math.min(c.b,6)*.1,.3,c.b>3?420:140);G.combo=Math.min(G.combo+1,40);G.comboT=4;streak();const m=1+(G.combo-1)*.1,s=Math.round(c.sc*m*G.lv.score);G.score+=s;G.kills++;if(e.bounty)G.gotBounty=true;let ex='';if(G.mode==='t'&&!G.over){const q=Math.max(1,Math.round(({dart:2,skit:1,manta:4,stalker:4,crawler:8,carrier:15,warden:15,colossus:15}[e.t]||2)*Math.max(.35,1-G.time/260)));G.clock=Math.min(99,G.clock+q);ex=`  +${q} s`}
   pops.push({p:e.pos.clone(),t:1.3,s:'+'+s.toLocaleString()+ex});
   boom(e.pos,c.b,true);if(c.b>4)for(let i=0;i<9;i++)later(.18+i*.2,()=>boom(rv(e.r*rnd(.4,1.5),V()).add(e.pos),rnd(1.6,3.2)));
   if(c.boss||e.t==='core'){G.slow=1;later(.1,()=>fx(e.pos,null,{life:1.5,s0:e.r*2,s1:e.r*14,type:4,c:[3,8,7],add:1}))}}
@@ -1331,7 +1338,7 @@ async function load(mi){if(busy)return false;busy=true;$('b-play').disabled=true
   if(W.mi!==mi)await buildWorld(mi);await progress(.94,'Warming up the graphics card');begin(true);if(!warm){warm=true;for(const f of['dart','manta','stalker','leg'])alien[f]();missileGeoCache=missileGeo()}
   renderer.compile(scene,camera);await progress(1,'');busy=false;$('b-play').disabled=false;$('b-play').textContent='Launch';return true}
 let warm=false;
-function begin(menu){clearWorld();const M=MISSIONS[G.mi];Object.assign(G,{state:menu?'menu':'play',t:0,time:0,score:0,kills:0,shots:0,hits:0,combo:0,comboT:0,wave:0,waveT:0,shake:0,slow:0,hurtK:0,far:M.far,grav:M.grav,lv:LEVELS[menu?1:set.lvl]||LEVELS[1],dif:menu?.4:(LEVELS[set.lvl]||LEVELS[1]).d,pk:{dmg:1,rate:1,reg:1,spd:1,mis:8,rl:1,splash:0},hm:0,km:0,z:0,goal:M.goal,bossOut:false,sp:undefined,auto:menu?'menu':false,over:false,locks:[],tgt:null,core:null,out:false,pad:false});U.T.value=0;
+function begin(menu){clearWorld();const M=MISSIONS[G.mi];Object.assign(G,{state:menu?'menu':'play',t:0,time:0,score:0,kills:0,shots:0,hits:0,combo:0,comboT:0,wave:0,waveT:0,shake:0,slow:0,hurtK:0,far:M.far,grav:M.grav,lv:LEVELS[menu?1:set.lvl]||LEVELS[1],dif:menu?.4:(LEVELS[set.lvl]||LEVELS[1]).d,pk:{dmg:1,rate:1,reg:1,spd:1,mis:8,rl:1,splash:0},hm:0,km:0,z:0,goal:M.goal,warned:false,run:0,tipQ:0,bossOut:false,sp:undefined,auto:menu?'menu':false,over:false,locks:[],tgt:null,core:null,out:false,pad:false});U.T.value=0;
   G.owned=null;G.picked=true;G.stormy=false;G.rail=G.convoy=null;G.wpn=menu?null:G.mode==='r'?{name:'Unlimited rockets',rk:.17}:G.mode==='a'?WPN[0]:null;G.wi=0;G.strikes=0;G.round=0;G.bty=null;G.gotBounty=false;G.saved=0;G.esc=0;G.clock={r:120,a:180,h:0}[G.mode]??60;G.stage=0;G.rx=G.ry=0;G.pace=1+(G.dif-1)*.45;G.limit=M.kind==='jet'&&G.mi===16?1900:W.cfg.limit;if(G.mi===16)G.far=M.kind==='jet'?1.8:1;G.p=makePlayer(M.kind);if(M.yaw&&!menu)G.p.yaw=M.yaw;if(G.mode==='g'&&!menu){G.p.v={...G.p.v,hp:3,sh:0};G.p.hp=3;G.p.sh=0}
   (G.mode==='m'&&!menu?M.setup:M.arena||M.setup)();
   if(menu){const p=G.p;if(p.kind==='jet'){p.pos.set(...M.menuPos);p.o.position.copy(p.pos)}
@@ -1365,7 +1372,7 @@ function flow(dt){
   if('me'.includes(G.mode)&&objs.length&&(objs.every(o=>o.dead)||objs.some(o=>o.key&&o.dead))){G.over=true;later(2.4,()=>lose(G.rail?'The engine was destroyed and the train stopped.':G.mi===8?'The hospital ship went down.':G.mi===14?'The station broke apart.':'Everything you were sent to protect is gone.'));return}
   if(G.endless){if(!timers.length&&!count()){G.waveT+=dt;if(G.waveT>2.2){G.waveT=0;G.wave++;const w=G.wave;big('Wave '+w);if(w>1){if(G.mode!=='g')G.p.hp=Math.min(G.p.v.hp,G.p.hp+35*G.lv.reg);else if(w%5===1&&G.p.hp<3){G.p.hp++;say('One hit restored.')}G.score+=w*250;for(const o of objs)if(!o.dead)o.hp=Math.min(o.max,o.hp+o.max*.12)}
       spawnRing('dart',Math.min(3+w,13));if(w>1&&M.far<2)spawnRing('manta',Math.min(5,w>>1));if(w>1&&M.bugs)spawnRing('skit',Math.min(12,2+w));if(w>2&&M.ground)spawnRing('stalker',Math.min(5,(w-1)>>1));if(w%5===0){spawnRing(['carrier','warden',M.ground?'colossus':'carrier'][(w/5-1)%3],1);say('Heavy contact on the way.')}}}return}
-  if(G.wave<M.waves.length){if(!timers.length&&(G.wave===0||!count()||M.tick)){G.waveT+=dt;if(G.waveT>(G.wave?2.4:3.4)){const w=M.waves[G.wave++];G.waveT=0;if(G.wave>1){G.p.hp=Math.min(G.p.v.hp,G.p.hp+22*G.lv.reg);big('Wave '+G.wave)}say(w.say);for(const [t,n] of w.s)spawnRing(t,Math.max(1,Math.round(n*(t==='carrier'?1:G.lv.num))))}}}
+  if(G.wave<M.waves.length){if(!timers.length&&(G.wave===0||!count()||M.tick)){G.waveT+=dt;if(G.wave&&!M.tick&&!G.warned&&G.waveT>.5){G.warned=true;say('Next wave: '+forecast(M.waves[G.wave])+'.')}if(G.waveT>(G.wave?4.5:3.4)){const w=M.waves[G.wave++];G.waveT=0;G.warned=false;if(G.wave>1){G.p.hp=Math.min(G.p.v.hp,G.p.hp+22*G.lv.reg);big('Wave '+G.wave)}say(w.say);for(const [t,n] of w.s)spawnRing(t,Math.max(1,Math.round(n*(t==='carrier'?1:G.lv.num))))}}}
   else if(!M.tick&&!timers.length&&!count())win();
   M.tick?.(dt)}
 const best=()=>{try{return JSON.parse(localStorage.getItem('ip-best')||'{}')}catch{return{}}};
@@ -1374,9 +1381,10 @@ const rings=b=>{if(!b.rings){for(const q of Object.keys(b))b['w'+q]=1;b.rings=1}
 function finish(ok,why){if(G.state!=='play')return;G.over=true;G.state='end';unlock();document.body.classList.remove('playing');SFX.engine(G.p.kind,0);
   const acc=G.shots?Math.min(1,G.hits/G.shots):0,saved=objs.filter(o=>!o.dead).length;if(ok)G.score+=Math.round(G.p.hp*20)+(G.mode==='m'?saved*1000:0)+Math.round(acc*2000);
   const k=G.mode+(G.mode==='z'?G.mv:G.mi),b=best(),rec=G.score>(b[k]||0);rings(b);if(rec)b[k]=G.score;if(ok)b['w'+k]=1;if(rec||ok)try{localStorage.setItem('ip-best',JSON.stringify(b))}catch{}
-  const q=(ok?1:0)+(acc>.35)+(G.p.hp>G.p.v.hp*.5)+(!objs.length||saved===objs.length);$('rank').textContent=G.mode!=='m'?'':ok?['C','C','B','A','S'][q]:'';
-  $('e-t').textContent=G.endless?`Wave ${G.wave}`:G.mode==='z'?(ok?'The outpost held':`Lost on day ${G.wave}`):G.mode==='h'?(ok?`Hunt over at target ${G.round}`:'Shot down'):'tra'.includes(G.mode)?(ok?'Time is up':'Shot down'):G.mode==='b'?(ok?'Boss rush complete':`Fell to boss ${G.stage}`):ok?'Mission complete':'Mission failed';$('e-p').textContent=why||'';
-  const m=G.time/60|0;$('e-dl').innerHTML=[['Score',G.score.toLocaleString()+(rec?', a new best':'')],['Aliens destroyed',G.kills],['Hit rate',Math.round(acc*100)+'%'],['Difficulty',`Level ${set.lvl}, ${G.lv.name}`],...(objs.length&&'mez'.includes(G.mode)?[['Bases saved',`${saved} of ${objs.length}`]]:[]),['Time',`${m}:${String(G.time%60|0).padStart(2,'0')}`]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('');
+  const goals=goalsFor(acc,saved),q=(ok?1:0)+(acc>.35)+(G.p.hp>G.p.v.hp*.5)+(!objs.length||saved===objs.length),letter=['C','C','B','A','S'][q];$('rank').textContent=G.mode!=='m'?'':ok?letter:'';
+  if(G.mode==='m'&&ok&&(!b['r'+k]||'CBAS'.indexOf(letter)>'CBAS'.indexOf(b['r'+k]))){b['r'+k]=letter;try{localStorage.setItem('ip-best',JSON.stringify(b))}catch{}}
+  $('e-t').textContent=G.endless?`Wave ${G.wave}`:G.mode==='z'?(ok?'The outpost held':`Lost on day ${G.wave}`):G.mode==='h'?(ok?`Hunt over at target ${G.round}`:'Shot down'):'tra'.includes(G.mode)?(ok?'Time is up':'Shot down'):G.mode==='b'?(ok?'Boss rush complete':`Fell to boss ${G.stage}`):ok?'Mission complete':'Mission failed';$('e-p').textContent=(why||'')+(ok&&G.mode==='m'&&STORY[G.mi]?' '+STORY[G.mi][1]:'');
+  const m=G.time/60|0;$('e-dl').innerHTML=[['Score',G.score.toLocaleString()+(rec?', a new best':'')],['Aliens destroyed',G.kills],['Hit rate',Math.round(acc*100)+'%'],['Difficulty',`Level ${set.lvl}, ${G.lv.name}`],...(objs.length&&'mez'.includes(G.mode)?[['Bases saved',`${saved} of ${objs.length}`]]:[]),['Time',`${m}:${String(G.time%60|0).padStart(2,'0')}`]].map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join('')+(G.mode==='m'&&ok?'<dt>Rank goals</dt><dd>'+goals.map(([n,y])=>`<span class="goal${y?' met':''}">${y?'\u2713':'\u2717'} ${n}</span>`).join('')+'</dd>':'');
   G.next=ok&&G.mode==='m'?LIST[LIST.indexOf(G.mi)+1]??G.mi:G.mi;const last=ok&&G.mode==='m';$('e-next').textContent=G.next!==G.mi?'Next: '+MISSIONS[G.next].name:last?'Back to the menu':ok?'Go again':'Try again';$('e-re').hidden=G.next===G.mi&&!last;G.won=ok;$('d-end').hidden=false;$('e-next').focus();drawCards()}
 const win=()=>{if(!G.over){G.over=true;big('Victory');later(2.6,()=>finish(true,MISSIONS[G.mi].won||'The line held.'))}};
 const lose=w=>finish(false,w);
@@ -1481,10 +1489,50 @@ function pollPad(dt){let L=[];try{L=[...(navigator.getGamepads?.()||[])].filter(
 function padNote(){$('padnote').textContent=PAD.on?`Connected: ${PAD.id.replace(/\s*\(.*$/,'')||'controller'}`:PAD.blocked?'This browser is blocking controllers on this page. Try Chrome or Edge on a computer.':'No controller found yet. Connect one by USB or Bluetooth, then press any button on it.';if(!busy)$('status').textContent=PAD.on?'Controller ready: bumpers change mode, triggers change difficulty':''}
 addEventListener('gamepadconnected',()=>{if(window.__test)return;pollPad(.016)});
 
+/* ---------- design: campaign story, mission pictures, threat warnings, clear ranks, kill streaks ---------- */
+const STORY={0:['They landed at dusk. Command has one battery left in the canyon.','The radar held, and it saw where they went next: out to sea.'],
+1:['The same ships are walking the sea bed toward the oil platforms.','Divers pulled a shard off a walker. It is warm, and it points inland at something under the lava.'],
+2:['Four spires under Cinderfall are calling the rest of the fleet down.','With the spires gone the signal has one relay left, and it is orbiting the Moon.'],
+3:['The mothership is using the Moon colony as cover.','Its logs show a second landing already under way, heading for the rail line that feeds the cities.'],
+4:['Every shell and every ration for the north is on one train.','The supplies arrived. Now the people up there have to be brought out.'],
+5:['Three trucks of families are stuck beyond the ice gate.','A boy in the last truck says the lights on the harbour towers were moving.'],
+6:['He was right. They are nesting over the city.','One nest was still sending. Science traced it to a living hive, and we captured a raider that can get in.'],
+7:['Fly their own ship into the heart.','The hive is dead, but it had already scattered crews and crawlers across the world. Now we take everything back.'],
+8:['The hive fall knocked our own patrols out of the sky. Five crews are down.','Those crews saw them marching overland toward the old wall.'],
+9:['Infantry, thousands of them, and one wall.','The ones that broke away are carrying something north through the desert.'],
+10:['Six crawlers are hauling parts for a new portal.','Without the parts they are trying to take the sky fleet instead.'],
+11:['Three airships carry the people who can rebuild.','From up there the engineers spotted drilling lights under the ocean.'],
+12:['Months of drilling, right under us.','The seabed spires were powering sleepers hidden downtown. They are awake.'],
+13:['Four junctions between the invaders and the evacuation.','Downtown recovered their star chart. The route home for them runs through the asteroid belt.'],
+14:['Hold the station. It is the only way to follow them.','The station tracked the last fleet to a gate beyond the belt.'],
+15:['End it at the source.','The gate is closed. Now find out why they wanted this system: the water under the outer moons.'],
+17:['First stop: Europa. Is there an ocean under that ice?','Liquid water, and drill marks that are not ours. They were here before Earth.'],
+18:['Enceladus throws its sea into space. Catch some of it.','The samples show something alive. That is what they came to harvest.'],
+19:['Stragglers want the Titan rigs for fuel.','With no fuel the last of them have fled to Ganymede.'],
+20:['They are draining the only moon with its own shield.','The auroras are back. Nothing left out there answers. The perimeter holds.']};
+const chapter=i=>i===16?'':`Chapter ${LIST.indexOf(i)+1} of ${LIST.length}. `;
+// every mission card carries a small painting of its sky, ground and the machine you fly there
+const PICS={};
+function pic(i,kind){const k=i+':'+kind;if(PICS[k])return PICS[k];const w=WORLDS[i]||WORLDS[0],s=w.sky||{},sp=!!w.space||(!w.sky&&!w.water),top=s.top||(sp?'#03040c':w.fog||'#223'),hor=s.hor||(sp?w.hg||'#335':w.fog||'#557'),gr=w.water?'#1c4a5c':w.ground?.a||(w.space?'':w.hg||'#444');
+  const V2={turret:'<path d="M84 62h34l-6-14H92z M100 48l24-22 5 4-20 24z"/>',heli:'<ellipse cx="102" cy="34" rx="18" ry="9"/><path d="M76 22h56v3H76z M70 32h18v5H70z M100 24h4v4h-4z"/>',tank:'<path d="M76 62h56l-6 8H82z M86 50h32l8 12H78z M110 46h30v5h-30z"/>',jet:'<path d="M132 34l-26-5-12-18h-8l5 17-18-1-6-9h-5l3 14-3 14h5l6-9 18-1-5 17h8l12-18z"/>',train:'<path d="M66 44h30v22H66z M100 36h34l8 12v18h-42z M72 66h10v6H72z M118 66h12v6h-12z"/>',raider:'<path d="M104 18l34 34-22-6-12 14-12-14-22 6z"/>',sub:'<ellipse cx="104" cy="42" rx="32" ry="11"/><path d="M98 22h14v12H98z M136 42l10-10v20z"/>'};
+  const stars=sp||w.stars?[[12,10],[34,24],[58,8],[76,30],[118,12],[146,26],[92,6],[22,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1" fill="#fff"/>`).join(''):'';
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 80"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${top}"/><stop offset="1" stop-color="${hor}"/></linearGradient></defs><rect width="160" height="80" fill="url(#g)"/>${stars}<circle cx="140" cy="20" r="${w.planet?14:7}" fill="${s.sunC||w.sunC||'#ffd'}" opacity=".85"/>${gr?`<path d="M0 ${w.water?60:62}l26-8 24 9 30-6 28 8 30-10 22 7v18H0z" fill="${gr}"/>`:''}<g fill="#140c10">${V2[kind]||V2.jet}</g></svg>`;
+  return PICS[k]=`data:image/svg+xml,${encodeURIComponent(svg)}`}
+// the first time an alien type shows up, say how to deal with it
+const TIPS={dart:'Fighters are fragile and fast. Lead them a little.',manta:'Bombers go for your buildings. Missiles hurt them most.',stalker:'Walkers are slow and tough. Keep firing on the body.',carrier:'A carrier launches fighters until it dies. Put everything into it.',warden:'Wardens hit hard. Keep moving and use cover.',colossus:'A Colossus. Stay back and aim high.',skit:'Skitterers swarm. Splash damage clears them.',crawler:'Crawlers run for the portal. Chase the one in front.',spire:'Spires do not shoot back much. Clear the guards first.'};
+const FOE={dart:['fighter','fighters'],manta:['bomber','bombers'],stalker:['walker','walkers'],carrier:['carrier','carriers'],warden:['Warden','Wardens'],colossus:['Colossus','Colossi'],skit:['skitterer','skitterers'],crawler:['crawler','crawlers']};
+const seenFoes=()=>{try{return JSON.parse(localStorage.getItem('ip-seen')||'[]')}catch{return[]}};
+function firstContact(t){if(!TIPS[t]||G.state!=='play')return;const s=seenFoes();if(s.includes(t))return;s.push(t);try{localStorage.setItem('ip-seen',JSON.stringify(s))}catch{}G.tipQ=(G.tipQ||0)+1;later(1+G.tipQ*4.4,()=>{G.tipQ--;say('Intel: '+TIPS[t])})}
+const forecast=w=>w.s.map(([t,n])=>{const c=Math.max(1,Math.round(n*(t==='carrier'?1:G.lv.num)));return `${c} ${(FOE[t]||[t,t])[c>1?1:0]}`}).join(', ');
+// ten kills without letting the chain drop buys back missiles and shield
+function streak(){if(G.combo===1)G.run=0;G.run=(G.run||0)+1;if(G.run%10||G.mode==='g'||G.state!=='play')return;const p=G.p;p.mis=Math.min(G.pk.mis,p.mis+2);p.sh=Math.min(p.v.sh,p.sh+p.v.sh*.3);big(`Streak ${G.run}`);say('Good shooting. Missiles restocked and shield topped up.')}
+// what the letter on the end screen was made of
+const goalsFor=(acc,saved)=>[['Mission won',true],['Hit rate over 35%',acc>.35],['Over half your armour left',G.p.hp>G.p.v.hp*.5],['Nothing you protected was lost',!objs.length||saved===objs.length]];
+
 /* ---------- menus ---------- */
-function drawCards(){const b=rings(best()),f=document.activeElement?.id,z=G.mode==='z',m=MISSIONS[z?16:G.sel],sc=b[G.mode+(z?G.mv:G.sel)],B=(id,at,on,n,sub,k)=>`<button id="${id}" ${at} aria-pressed="${on}"${b['w'+k]?' class="won"':''}><b>${n}</b><span>${sub}</span></button>`,bs=(k,d)=>b[k]?'Best '+b[k].toLocaleString():d;
-  $('cards').className=z?'four':'';$('cards').innerHTML=z?Object.entries(MARSV).map(([k,n])=>B('v-'+k,`data-v="${k}"`,k===G.mv,n,bs('z'+k,'Take this to Mars'),'z'+k)).join(''):LIST.map(i=>[MISSIONS[i],i]).map(([q,i])=>B('c-'+i,`data-i="${i}"`,i===G.sel,q.name,bs(G.mode+i,VEH[q.kind].name),G.mode+i)).join('');
-  $('lead').textContent=(z?`Mars outpost. ${MODETIP.z}`:`${m.name}. ${m.by}. ${G.mode==='m'?m.goal+'.':MODES[G.mode]+': '+MODETIP[G.mode]}`)+(sc?` Your best is ${sc.toLocaleString()}.`:'');
+function drawCards(){const b=rings(best()),f=document.activeElement?.id,z=G.mode==='z',m=MISSIONS[z?16:G.sel],sc=b[G.mode+(z?G.mv:G.sel)],B=(id,at,on,n,sub,k,mi,kind)=>`<button id="${id}" ${at} aria-pressed="${on}" class="art${b['w'+k]?' won':''}" style="--pic:url('${pic(mi,kind)}')"><b>${n}</b><span>${sub}</span>${b['r'+k]?`<em title="Best rank">${b['r'+k]}</em>`:''}</button>`,bs=(k,d)=>b[k]?'Best '+b[k].toLocaleString():d;
+  $('cards').className=z?'four':'';$('cards').innerHTML=z?Object.entries(MARSV).map(([k,n])=>B('v-'+k,`data-v="${k}"`,k===G.mv,n,bs('z'+k,'Take this to Mars'),'z'+k,16,k)).join(''):LIST.map(i=>[MISSIONS[i],i]).map(([q,i])=>B('c-'+i,`data-i="${i}"`,i===G.sel,q.name,bs(G.mode+i,VEH[q.kind].name),G.mode+i,i,q.kind)).join('');
+  $('lead').textContent=(z?`Mars outpost. ${MODETIP.z}`:`${G.mode==='m'?chapter(G.sel):''}${m.name}. ${G.mode==='m'?(STORY[G.sel]?.[0]||m.by)+' '+m.goal+'.':m.by+'. '+MODES[G.mode]+': '+MODETIP[G.mode]}`)+(sc?` Your best is ${sc.toLocaleString()}.`:'');
   for(let i=1;i<6;i++)$('l-'+i).setAttribute('aria-pressed',i===set.lvl);$('lvtip').textContent=`${LEVELS[set.lvl].name}. ${LEVELS[set.lvl].tip}`;if(/^[cv]-/.test(f||''))$(f)?.focus()}
 const save=()=>{try{localStorage.setItem('ip-set',JSON.stringify(set))}catch{}};
 // load whichever world the current choice needs; a change made while loading is picked up afterwards
