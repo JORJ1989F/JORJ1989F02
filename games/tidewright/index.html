@@ -22,8 +22,9 @@ button:hover,button:focus-visible,button:focus{border-color:var(--amber);color:v
 button small{display:block;font-size:14px;color:var(--dim)}
 #lb{height:3px;background:#16203a;margin:18px 0 10px}#li{display:block;height:100%;width:0;background:var(--amber);box-shadow:0 0 12px var(--amber);transition:width .2s}
 .t{position:fixed;display:none;background:rgba(4,7,15,.55);border:2px solid var(--amber);color:var(--bone);font:inherit;text-align:center;padding:0;width:auto}
-#fb{right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:84px;height:84px;border-radius:50%;font-size:16px}
-#pb{right:14px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;border-radius:50%;font-size:16px;border-color:var(--dim)}
+#fb{right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:84px;height:84px;font-size:16px}
+#pb{right:14px;top:calc(12px + env(safe-area-inset-top,0px));width:44px;height:44px;font-size:16px;border-color:var(--dim)}
+*{border-radius:0!important}.u{display:flex;gap:14px;align-items:center}.u svg{flex:none;width:44px;height:44px;fill:none;stroke:var(--amber);stroke-width:2.5;background:#0b1424;padding:6px}.log{border-left:2px solid var(--amber);padding-left:12px}
 </style></head><body>
 <canvas id="c"></canvas><div id="ui"></div>
 <button class="t" id="fb" onpointerdown="event.stopPropagation();flare()">Flare<small id="fn"></small></button>
@@ -44,7 +45,7 @@ let canSave=true;
 const num=(v,lo,hi,d)=>typeof v==="number"&&isFinite(v)?Math.min(hi,Math.max(lo,v)):d;
 try{const raw=JSON.parse(localStorage.getItem("tw1")||"{}");if(raw&&typeof raw==="object")Object.assign(save,raw)}catch(e){}
 function clean(){save.best=Math.floor(num(save.best,0,9999,0));for(const k of["mv","mus","sfx"])save[k]=num(save[k],0,1,k==="mus"?.7:.8);save.shake=+!!save.shake;save.rumble=+!!save.rumble;save.mute=!!save.mute;
-const r=save.run;if(r&&typeof r==="object"&&r.up&&typeof r.up==="object"){const u={};for(const k of["wide","rot","oil","flare","hull","burn"])u[k]=Math.floor(num(r.up[k],0,20,0));save.run={wave:Math.floor(num(r.wave,1,999,1)),hp:Math.floor(num(r.hp,1,5,5)),up:u,score:Math.floor(num(r.score,0,1e9,0)),won:!!r.won}}else save.run=null}
+const r=save.run;if(r&&typeof r==="object"&&r.up&&typeof r.up==="object"){const u={};for(const k of["wide","rot","oil","flare","hull","burn"])u[k]=Math.floor(num(r.up[k],0,20,0));save.run={wave:Math.floor(num(r.wave,1,999,1)),hp:Math.floor(num(r.hp,1,5,5)),up:u,score:Math.floor(num(r.score,0,1e9,0)),won:!!r.won,boats:Math.floor(num(r.boats,0,999,0))}}else save.run=null}
 clean();
 const sv=()=>{try{localStorage.setItem("tw1",JSON.stringify(save));canSave=true}catch(e){canSave=false}};sv();
 /* ---------- audio: fully synthesised ---------- */
@@ -99,18 +100,24 @@ function resume(){sc="play";hide();fb.style.display=pb.style.display="block"}
 function pause(){if(sc==="play"){sc="pause";pauseUI()}else if(sc==="pause")resume()}
 function play(){resume();T0()}
 function over(){sc="over";fb.style.display=pb.style.display="none";save.best=Math.max(save.best,G.wave);save.run=null;sv();sfx("over");rum(1,600);
-menu("<h2>The lamp goes dark</h2>","You held until wave "+G.wave+". Score "+G.score+". Best: wave "+save.best+".",[["Light it again",()=>{newRun();play()}],["Title",title]],0,title)}
+menu("<h2>The lamp goes dark</h2>","You held until "+clock(G.wave)+", wave "+G.wave+". Score "+G.score+". Best: wave "+save.best+".<br>"+boatList(G.boats),[["Light it again",()=>{newRun();play()}],["Title",title]],0,title)}
 function upgrades(){sc="upg";fb.style.display=pb.style.display="none";const k=Object.keys(UP).filter(x=>x!=="hull"||G.hp<5),o=[];while(o.length<3&&k.length)o.push(k.splice(Math.floor(Math.random()*k.length),1)[0]);
-menu("<h2>Wave "+G.wave+" cleared</h2>","Choose what the keeper changes.",o.map(x=>[UP[x][0],()=>pick(x),UP[x][1]]),0)}
+menu("<h2>Wave "+G.wave+" cleared</h2>",'<span class="log">'+logFor(G.wave+1)+'</span><br>'+clock(G.wave+1)+". Choose what the keeper changes.",o.map(x=>['<span class="u"><svg viewBox="0 0 32 32">'+ICON[x]+'</svg><span>'+UP[x][0]+(x!=="hull"&&G.up[x]?" (have "+G.up[x]+")":"")+'<small>'+UP[x][1]+'</small></span></span>',()=>pick(x)]),0)}
 function pick(x){if(sc!=="upg")return;if(x==="hull")G.hp=Math.min(5,G.hp+2);else G.up[x]++;G.wave++;save.best=Math.max(save.best,G.wave);startWave();play()}
 function win(){sc="win";fb.style.display=pb.style.display="none";G.won=true;if(save.run)save.run.won=true;save.best=Math.max(save.best,G.wave);sv();
-menu("<h2>Dawn</h2>","Grey light spreads over the water. The drowned dissolve into foam. The sea is not done with you, though.",[["Keep the lamp lit",upgrades,"Endless waves"],["Title",title]],0,title)}
+menu("<h2>Dawn</h2>","Grey light spreads over the water. The drowned dissolve into foam, the captain last of all. The sea is not done with you, though.<br>"+boatList(G.boats),[["Keep the lamp lit",upgrades,"Endless waves"],["Title",title]],0,title)}
 /* ---------- game ---------- */
+const LOG=["The relief boat did not come. The sea is wrong tonight, and it is walking toward the rock.","Boats are still out there. If they see the lamp they can find the channel home.","Violet shrouds among them now. They hunger for the light itself.","The last keeper's log stops at this hour. I will write past it.","Something big is moving under the swell. It wears a captain's coat.","I know some of these faces. They were keepers once, and sailors. I keep the beam on them anyway.","Oil is low in the store but high in the lamp. My hands will not stop shaking.","The old log says the sea gives up at dawn. It does not say which dawn.","Grey at the edge of the east. Or I want there to be.","The captain is back with everything he has. One more hour."];
+const logFor=w=>LOG[w-1]||"Past dawn now. The sea comes back each night, and so does the keeper.";
+const clock=w=>{const h=(19+w)%24;return(h%12||12)+(h>=12?" PM":" AM")};
+const BOATS=["Marigold","Little Ada","Tern","Bonny Kate","Perseverance","Saltwife","Morning Star","Kittiwake","Good Intent","Halcyon","Nine Sisters","Puffin"];
+const boatList=n=>n?"Boats brought home: "+BOATS.slice(0,Math.min(n,6)).join(", ")+(n>6?" and "+(n-6)+" more":"")+".":"No boats made it in.";
+const ICON={wide:'<path d="M4 16L28 5M4 16L28 27M20 9q5 7 0 14"/>',rot:'<path d="M16 7a9 9 0 1 0 .1 0M16 2v5M16 25v5M2 16h5M25 16h5"/>',oil:'<path d="M16 3q10 13 10 18a10 8 0 0 1-20 0q0-5 10-18z"/>',flare:'<path d="M16 4v8M16 20v8M4 16h8M20 16h8M8 8l5 5M19 19l5 5M24 8l-5 5M13 19l-5 5"/>',hull:'<path d="M4 28V8h24v20zM4 15h24M4 22h24M12 8v7M20 15v7M12 22v6"/>',burn:'<path d="M16 3q9 9 7 18a8 8 0 0 1-15 0q-1-7 4-9q0 5 3 5q3-5 1-14z"/>'};
 const UP={wide:["Broad Lens","Beam widens 15%"],rot:["Oiled Gears","Lamp turns faster"],oil:["Deep Tank","+25 maximum oil"],flare:["Flare Locker","+1 flare each wave"],hull:["Mortar and Brick","Repair 2 tower"],burn:["Hot Mirror","Light burns 25% harder"]};
 const maxOil=()=>100+25*G.up.oil,RK=Array.from({length:9},()=>Math.random());
 function angd(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d}
-function newRun(r){G={wave:r?r.wave:1,hp:r?r.hp:5,up:r?r.up:{wide:0,rot:0,oil:0,flare:0,hull:0,burn:0},score:r?r.score:0,a:-1.57,ta:-1.57,mf:0,pf:0,foc:0,cool:0,sh:0,won:r?!!r.won:false,hw:.4,rg_:R(),saved:0};startWave()}
-function startWave(){G.left=5+G.wave*3;G.sp=1.5;G.fl=2+G.up.flare;G.en=[];G.bt=[];G.rg=[];G.pt=[];G.oil=maxOil();G.t=0;G.bs=7;G.bn=3;save.run={wave:G.wave,hp:G.hp,up:G.up,score:G.score,won:G.won};sv()}
+function newRun(r){G={wave:r?r.wave:1,hp:r?r.hp:5,up:r?r.up:{wide:0,rot:0,oil:0,flare:0,hull:0,burn:0},score:r?r.score:0,a:-1.57,ta:-1.57,mf:0,pf:0,foc:0,cool:0,sh:0,won:r?!!r.won:false,hw:.4,rg_:R(),saved:0,boats:r?r.boats||0:0};startWave()}
+function startWave(){G.boss=G.wave%5===0?1:0;G.msg=null;G.left=5+G.wave*3;G.sp=1.5;G.fl=2+G.up.flare;G.en=[];G.bt=[];G.rg=[];G.pt=[];G.oil=maxOil();G.t=0;G.bs=7;G.bn=3;save.run={wave:G.wave,hp:G.hp,up:G.up,score:G.score,won:G.won,boats:G.boats};sv()}
 function T0(){if(G&&G.bn>2.9)sfx("wave")}
 function pop(x,y,c,n){if(G.pt.length>300)return;for(let i=0;i<n;i++){const a=Math.random()*6.28,s=(30+Math.random()*100)*S;G.pt.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.7,c})}}
 function flare(){if(sc!=="play"||G.fl<=0)return;G.fl--;G.rg.push({r:0,hit:new Set()});sfx("flare");rum(.6,300)}
@@ -124,26 +131,30 @@ G.foc=G.mf||G.pf||K.Shift;G.cool=Math.max(0,G.cool-dt);const can=G.foc&&G.oil>0&
 G.hw=can?.12:.4*(1+.15*G.up.wide);G.rg_=R()*(can?1.6:1);G.can=can;
 G.oil=Math.max(0,Math.min(maxOil(),G.oil+(can?-10:4)*dt));if(G.foc&&G.oil<=0&&G.cool<=0)G.cool=1.5;
 G.sp-=dt;if(G.left>0&&G.sp<=0&&G.bn<2&&G.en.length<60){spawn();G.sp=Math.max(.35,1.5-G.wave*.09)*(.7+Math.random()*.6)}
+if(G.boss&&G.bn<=0&&G.left<=(5+G.wave*3)/2){const a=Math.random()*6.28,r=hyp()+40,hp=(1+G.wave*.18)*9;G.en.push({x:cx+Math.cos(a)*r,y:cy+Math.sin(a)*r,boss:1,s:false,hp,max:hp,lit:false,ph:0,dist:r});G.boss=0;G.msg={t:"The Drowned Captain surfaces. Light only slows him.",l:5};sfx("wave")}
+if(G.msg&&(G.msg.l-=dt)<=0)G.msg=null;
 G.bs-=dt;if(G.bs<=0){if(G.wave>=2&&G.bt.length<2)spawnBoat();G.bs=10+Math.random()*6}
 const dmg=(can?3:1)*(1+.25*G.up.burn);
 for(const e of G.en){const dx=cx-e.x,dy=cy-e.y,dist=Math.hypot(dx,dy)||1;e.dist=dist;e.lit=lit(e.x,e.y);const base=(34+G.wave*4)*S;let sp;
-if(e.s)sp=e.lit||G.t>90?base*1.9:base*.25;else if(e.lit){e.hp-=dmg*dt;sp=G.t>90?base*.5:0;if(Math.random()<.2)pop(e.x,e.y,"255,190,100",1)}else sp=base;
+if(e.boss){sp=base*(e.lit?.16:.45);if(e.lit)e.hp-=dmg*dt}else if(e.s)sp=e.lit||G.t>90?base*1.9:base*.25;else if(e.lit){e.hp-=dmg*dt;sp=G.t>90?base*.5:0;if(Math.random()<.2)pop(e.x,e.y,"255,190,100",1)}else sp=base;
 e.x+=dx/dist*sp*dt;e.y+=dy/dist*sp*dt;e.ph+=dt*4;
-if(dist<26*S+6){e.hp=-99;G.hp--;G.sh=.45;pop(e.x,e.y,"255,100,100",16);sfx("hurt");rum(.9,250);if(G.hp<=0){over();return}}}
+if(dist<26*S+6){e.hp=-99;G.hp-=e.boss?2:1;G.sh=.45;pop(e.x,e.y,"255,100,100",16);sfx("hurt");rum(.9,250);if(G.hp<=0){over();return}}}
 for(const r of G.rg){r.r+=520*S*dt;for(const e of G.en)if(!r.hit.has(e)&&Math.abs(e.dist-r.r)<18*S){r.hit.add(e);e.hp-=4}}
 G.rg=G.rg.filter(r=>r.r<hyp());
-for(const e of G.en)if(e.hp<=0&&e.hp>-50){G.score+=e.s?30:10;pop(e.x,e.y,e.s?"180,140,255":"127,209,196",14);sfx("kill")}
+for(const e of G.en)if(e.hp<=0&&e.hp>-50){if(e.boss){G.score+=290;G.fl++;G.msg={t:"The captain goes under. He leaves you a flare.",l:4}}G.score+=e.s?30:10;pop(e.x,e.y,e.s?"180,140,255":"127,209,196",14);sfx("kill")}
 G.en=G.en.filter(e=>e.hp>0&&isFinite(e.x+e.y));
-for(const b of G.bt){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t+=dt;if(!b.ok&&lit(b.x,b.y)){b.lt+=dt;if(b.lt>=1.6){b.ok=true;G.saved++;G.score+=50;G.oil=Math.min(maxOil(),G.oil+30);if(G.saved%3===0)G.fl++;sfx("save");rum(.3,200)}}}
+for(const b of G.bt){b.x+=b.vx*dt;b.y+=b.vy*dt;b.t+=dt;if(!b.ok&&lit(b.x,b.y)){b.lt+=dt;if(b.lt>=1.6){b.ok=true;G.saved++;G.msg={t:"The "+BOATS[G.boats%BOATS.length]+" is safe."+(G.saved%3===0?" Her crew send up a flare.":" Her oil is yours."),l:3.5};G.boats++;if(save.run)save.run.boats=G.boats;G.score+=50;G.oil=Math.min(maxOil(),G.oil+30);if(G.saved%3===0)G.fl++;sfx("save");rum(.3,200)}}}
 G.bt=G.bt.filter(b=>!(b.t>3&&Math.hypot(b.x-cx,b.y-cy)>hyp()+50));
 for(const p of G.pt){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}G.pt=G.pt.filter(p=>p.l>0);G.sh=Math.max(0,G.sh-dt);
 if(G.left<=0&&!G.en.length){G.score+=G.wave*100;sv();if(G.wave===10&&!G.won)win();else upgrades()}}
 /* ---------- rendering ---------- */
 function glow(x,y,r,c,a){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,"rgba("+c+","+a+")");q.addColorStop(1,"rgba("+c+",0)");g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,6.283);g.fill()}
+function wrap(t,x,y,w){let line="";for(const word of t.split(" ")){if(line&&g.measureText(line+" "+word).width>w){g.fillText(line,x,y);y+=20;line=word}else line=line?line+" "+word:word}g.fillText(line,x,y)}
 function wedge(cx,cy,r,A,hw,c,a){const q=g.createRadialGradient(cx,cy,8,cx,cy,r);q.addColorStop(0,"rgba("+c+","+a+")");q.addColorStop(1,"rgba("+c+",0)");g.fillStyle=q;g.beginPath();g.moveTo(cx,cy);g.arc(cx,cy,r,A-hw,A+hw);g.closePath();g.fill()}
 function draw(){const cx=W/2,cy=H/2;if(BG)g.drawImage(BG,0,0);else{g.fillStyle="#04070f";g.fillRect(0,0,W,H)}
 g.globalCompositeOperation="lighter";for(let i=0;i<3;i++)glow(W*(.2+.3*i)+Math.sin(T*.1+i*2)*W*.1,H*(.3+.2*i)+Math.cos(T*.08+i)*H*.08,W*.4,"60,110,140",.07);g.globalCompositeOperation="source-over";
 for(let L=0;L<2;L++){g.strokeStyle="rgba(90,150,190,"+(.08+.06*L)+")";g.lineWidth=1;for(let i=0;i<14;i++){g.beginPath();const y0=i*H/13;for(let x=0;x<=W;x+=28){const y=y0+Math.sin(x*(.01+.004*L)+T*(.6+.3*L)+i)*(4+3*L);x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}}
+if(G&&G.wave>1){const d=Math.min(1,(G.wave-1)/10),q=g.createLinearGradient(0,0,0,H);q.addColorStop(0,"rgba(90,60,110,"+.14*d+")");q.addColorStop(1,"rgba(255,150,90,"+.26*d+")");g.fillStyle=q;g.fillRect(0,0,W,H)}
 g.save();if(G&&G.sh>0&&save.shake)g.translate((Math.random()-.5)*12*G.sh,(Math.random()-.5)*12*G.sh);
 const A=G?G.a:T*.5,hw=G?G.hw:.4,rg=G?G.rg_:R(),fc=G&&G.can;
 g.globalCompositeOperation="lighter";wedge(cx,cy,rg,A,hw,fc?"255,225,160":"255,179,71",fc?.6:.42);wedge(cx,cy,rg,A,hw*.35,"255,240,200",fc?.5:.3);
@@ -157,6 +168,7 @@ for(const e of G.en){const r=(e.s?11:9)*S+2,dx=cx-e.x,dy=cy-e.y,d=e.dist||1;g.gl
 if(!e.s)for(let k=1;k<4;k++){g.fillStyle="rgba(110,210,190,"+.12/k+")";g.beginPath();g.arc(e.x-dx/d*k*7*S,e.y-dy/d*k*7*S,r*(1-k*.18),0,6.283);g.fill()}
 if(e.s){g.save();g.translate(e.x,e.y);g.rotate(e.ph*.3);g.fillStyle=e.lit?"#efe0ff":"#a47cf0";g.beginPath();g.moveTo(0,-r*1.4);g.lineTo(r,0);g.lineTo(0,r*1.4);g.lineTo(-r,0);g.closePath();g.fill();g.strokeStyle="#04070f";g.lineWidth=2;g.beginPath();g.arc(0,0,r*.4,0,6.283);g.stroke();g.restore()}
 else{g.fillStyle=e.lit?"#eafff9":"#6fc9b8";g.beginPath();g.arc(e.x,e.y,r*(1+.08*Math.sin(e.ph)),0,6.283);g.fill();g.fillStyle=e.lit?"#04070f":"#ffe9a8";g.fillRect(e.x-r*.55,e.y-r*.25,r*.32,r*.32);g.fillRect(e.x+r*.23,e.y-r*.25,r*.32,r*.32)}g.globalAlpha=1}
+for(const e of G.en)if(e.boss){const r=24*S+6;g.fillStyle=e.lit?"#eafff9":"#3f8f86";g.beginPath();g.arc(e.x,e.y,r,0,6.283);g.fill();g.fillStyle="#15233f";g.fillRect(e.x-r*1.15,e.y-r*1.05,r*2.3,r*.45);g.fillRect(e.x-r*.7,e.y-r*1.55,r*1.4,r*.55);g.fillStyle="#ffb347";g.fillRect(e.x-r*.5,e.y-r*.15,r*.28,r*.28);g.fillRect(e.x+r*.22,e.y-r*.15,r*.28,r*.28);g.fillStyle="#25304a";g.fillRect(e.x-r,e.y+r+6,r*2,5);g.fillStyle="#ff6a5a";g.fillRect(e.x-r,e.y+r+6,r*2*Math.max(0,e.hp/e.max),5)}
 g.globalCompositeOperation="lighter";for(const p of G.pt)glow(p.x,p.y,5,p.c,Math.max(0,p.l*1.2));g.globalCompositeOperation="source-over"}
 /* lighthouse */
 g.fillStyle="#0d1422";g.beginPath();for(let i=0;i<9;i++){const a=i/9*6.283,r=(38+RK[i]*7)*S+6;i?g.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r):g.moveTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r)}g.closePath();g.fill();g.strokeStyle="#26324a";g.lineWidth=2;g.stroke();
@@ -165,12 +177,13 @@ g.fillStyle="#1c2540";g.beginPath();g.arc(cx,cy,12*S+2,0,6.283);g.fill();g.globa
 g.save();g.translate(cx,cy);g.rotate(A);g.fillStyle="#fff0c8";g.fillRect(0,-3*S-1,12*S+2,6*S+2);g.restore();g.restore();
 g.drawImage(VG||cv,0,0,W,H);if(GR){g.save();g.translate(-Math.random()*128,-Math.random()*128);g.fillStyle=g.createPattern(GR,"repeat");g.fillRect(0,0,W+128,H+128);g.restore()}
 if(G&&G.sh>0){g.fillStyle="rgba(180,30,30,"+G.sh*.35+")";g.fillRect(0,0,W,H)}
-if(G&&(sc==="play"||sc==="pause")){g.textAlign="left";g.fillStyle="#e9dfc4";g.font="20px Georgia,serif";g.fillText("Wave "+G.wave,18,34);g.fillStyle="#7f8fa8";g.font="15px Georgia,serif";g.fillText("Score "+G.score+"   Best "+save.best,18,56);
+if(G&&(sc==="play"||sc==="pause")){g.textAlign="left";g.fillStyle="#e9dfc4";g.font="20px Georgia,serif";g.fillText("Wave "+G.wave+"  \u00b7  "+clock(G.wave),18,34);g.fillStyle="#7f8fa8";g.font="15px Georgia,serif";g.fillText("Score "+G.score+"   Best "+save.best,18,56);
 for(let i=0;i<5;i++){g.fillStyle=i<G.hp?"#d9ceb0":"#25304a";g.fillRect(18+i*18,66,14,8)}
 const bw=Math.min(240,W-130),by=H-34;g.strokeStyle="#3a4a68";g.strokeRect(18,by,bw,8);g.fillStyle=G.cool>0?"#a04040":"#ffb347";g.fillRect(18,by,bw*G.oil/maxOil(),8);g.fillStyle="#7f8fa8";g.fillText(G.cool>0?"Lamp overheated":"Oil",18,by-8);
 for(let i=0;i<G.fl;i++){g.fillStyle="#ffd89a";g.beginPath();g.arc(30+i*18,by-34,5,0,6.283);g.fill()}
 document.getElementById("fn").textContent=G.fl;fb.style.opacity=G.fl>0?1:.4;
-g.textAlign="center";if(G.bn>0){g.globalAlpha=Math.min(1,G.bn);g.fillStyle="#ffb347";g.font="54px Georgia,serif";g.fillText("Wave "+G.wave,cx,H*.28);g.fillStyle="#e9dfc4";g.font="italic 18px Georgia,serif";g.fillText((5+G.wave*3)+" drowned approach",cx,H*.28+30);g.globalAlpha=1}
+g.textAlign="center";if(G.bn>0){g.globalAlpha=Math.min(1,G.bn);g.fillStyle="#ffb347";g.font="54px Georgia,serif";g.fillText("Wave "+G.wave,cx,H*.28);g.fillStyle="#e9dfc4";g.font="italic 18px Georgia,serif";g.fillText((5+G.wave*3)+" drowned approach",cx,H*.28+30);g.font="italic 15px Georgia,serif";g.fillStyle="#b9c4d8";wrap(logFor(G.wave),cx,H*.28+58,Math.min(420,W-32));g.globalAlpha=1}
+if(G.msg){g.globalAlpha=Math.min(1,G.msg.l);g.fillStyle="#ffd89a";g.font="italic 17px Georgia,serif";wrap(G.msg.t,cx,H-96,Math.min(520,W-32));g.globalAlpha=1}
 g.fillStyle="rgba(233,223,196,.8)";g.font="italic 18px Georgia,serif";let h="";
 if(G.wave===1&&G.t>3&&G.t<8)h="Turn the lamp with the pointer or stick.";else if(G.wave===1&&G.t>=8&&G.t<14)h="Light freezes and burns the drowned. Hold to focus the beam.";else if(G.wave===2&&G.t<10&&G.bt.length)h="Hold light on passing boats to save them and refill oil.";else if(G.wave===3&&G.t<10)h="Violet shrouds rush toward light. Keep the beam off them and use flares.";
 if(h)g.fillText(h,cx,H-64)}}
