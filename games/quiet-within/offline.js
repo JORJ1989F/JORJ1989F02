@@ -3,7 +3,7 @@
  let registration=null,failure='',ready=false;
  const notes=new Set();
  const api={start,status};window.QuietOffline=api;
- const files=['index.html','styles.css','story.js','chapter-arcs.js','campaign.js','meditations.js','storage.js','offline.js','sky.js','read-aloud.js','game.js','manifest.webmanifest','favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch.png'];
+ const files=['index.html','styles.css','story.js','chapter-arcs.js','campaign.js','meditations.js','storage.js','offline.js','sky.js','read-aloud.js','game.js','design.js','design.css','manifest.webmanifest','favicon.svg','icons/icon-192.png','icons/icon-512.png','icons/apple-touch.png'];
  function text(){if(location.protocol==='file:')return 'Running from local files. All story content and meditations are included. Keep the extracted folder together and export your saves before moving it.';if(failure)return failure;if(ready)return 'All 3,000 levels, meditations, scripts and icons are cached for offline play on this device. Save exports are still recommended.';return navigator.onLine?'Downloading and checking the complete offline app…':'Offline files have not been verified yet. Load once online and wait for this check to finish.';}
  function notify(){for(const el of notes){if(el.isConnected)el.textContent=text();else notes.delete(el);}}
  function status(el){if(!el)return;notes.add(el);el.textContent=text();if(location.protocol==='file:')document.querySelectorAll('.offline-download').forEach(a=>a.hidden=true);}
