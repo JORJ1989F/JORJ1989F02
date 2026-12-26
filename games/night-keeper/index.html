@@ -166,6 +166,14 @@ details { margin-top: 10px; } summary { cursor: pointer; color: var(--dim); }
 #menu{overflow-y:auto;align-items:safe center!important}
 @media (max-height:480px) and (orientation:landscape){body #menu{padding-block:10px!important}body #menu h1{font-size:34px!important;white-space:nowrap}body #menu h1 span{display:inline!important;font-size:1em!important;letter-spacing:.06em!important}}
 </style>
+<style>
+*{border-radius:0!important}
+#dawnbar{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:min(360px,60vw);text-align:center;pointer-events:none;font-size:13px;letter-spacing:.08em;color:#f0d9a8;text-shadow:0 0 6px #000}
+#dawnbar .db-track{height:8px;background:rgba(0,0,0,.6);border:1px solid #6a5636;margin-top:4px}#dawnbar i{display:block;height:100%;background:linear-gradient(90deg,#7a3b2a,#ffcf7a)}
+#dawnbar.far{color:#ff8a78}#dawnbar.far i{background:#7a3b2a}
+.journal{list-style:none;padding:0;margin:10px 0;line-height:1.7}.journal .did{color:#8fae86}.journal .now{color:#f0d9a8}.journal .later{color:#6d655d}
+.ledger{margin:10px 0;border-left:2px solid #6a5636;padding-left:12px;font-size:14px;color:#c8bcaa;max-height:150px;overflow:auto}.ledger h5{margin:0 0 6px}.ledger p{margin:0 0 6px}
+</style>
 </head>
 <body>
 <div id="game"></div>
@@ -2673,6 +2681,7 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
         if (e.code === 'KeyE') this.game.interact();
         if (e.code === 'Tab' || e.code === 'KeyI') { e.preventDefault(); NK.UI.open('inventory'); }
         if (e.code === 'KeyR') NK.UI.open('recipes');
+        if (e.code === 'KeyJ' && this.game.mode === 'story') NK.UI.open('journal');
         if (e.code === 'KeyB' && this.game.mode === 'sandbox') NK.UI.open('store');
         if (e.code === 'KeyP' || (e.code === 'Escape' && !this.locked)) NK.UI.open('pause');
         if (e.code === 'KeyC') this.game.callPets();
@@ -3094,13 +3103,13 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
       const s = this.state.story; if (s.done) { NK.UI.objective('Story complete — free play'); return; }
       const step = this.storyStep(); if (!step) return this.storyEnd();
       s.survT = step.type === 'survive' ? (s.survT && resume ? s.survT : step.secs) : 0;
-      NK.UI.objective(this.fmt(step.obj));
+      NK.UI.objective(NK.Design.fmtObj(this, this.fmt(step.obj))); NK.Design.dawnBar(null);
       if (!resume) { NK.UI.toast('New objective: ' + this.fmt(step.obj), 'obj'); if (step.say) setTimeout(() => NK.UI.subtitle(this.fmt(step.say)), 1500); }
       if (step.type === 'find') this.spawnStoryItem(step.item);
       if (step.type === 'lights' && !resume) this.world.setLight(step.room, false);
       if (step.type === 'heal' && !resume) { const p = this.storyPet(); if (p) { p.data.sick = null; p.getSick(step.cond); } }
       if (step.type === 'fuse' && this.power) { setTimeout(() => this.horror.trigger('blackout'), resume ? 0 : 2500); }
-      if (step.event && !(step.event === 'blackout' && step.type === 'fuse') && !resume) setTimeout(() => { if (this.active) this.horror.trigger(step.event); }, 4000);
+      if (step.event && !(step.event === 'blackout' && step.type === 'fuse') && !resume) setTimeout(() => { if (this.active) NK.Design.warn(this, step.event); }, 2500);
       // already satisfied checks
       if (step.type === 'lights' && this.world.lights[step.room].on && this.power && resume) this.storyAdvance();
     },
@@ -3135,8 +3144,9 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
         const pet = this.storyPet(); const near = pet && pet.pos && Math.hypot(pet.pos.x - this.player.pos.x, pet.pos.z - this.player.pos.z) < 4.5;
         s.survT -= dt * (near ? 1 : 0.35);
         this.horror.timer -= dt * 1.5 * this.horror.scale();
-        NK.UI.objective(this.fmt(step.obj) + ` — ${Math.ceil(s.survT)}s${near ? '' : ' (get closer to ' + (pet ? pet.name : 'your pet') + '!)'}`);
-        if (s.survT <= 0) this.storyAdvance();
+        NK.UI.objective(NK.Design.fmtObj(this, this.fmt(step.obj) + ` — ${Math.ceil(s.survT)}s`));
+        NK.Design.dawnBar(s.survT, step.secs, near, pet ? pet.name : 'your pet');
+        if (s.survT <= 0) { NK.Design.dawnBar(null); this.storyAdvance(); }
       }
       if (step.type === 'fuse' && this.power && !this._fuseGrace) { this._fuseGrace = true; setTimeout(() => { this._fuseGrace = false; }, 4000); }
     },
@@ -3144,7 +3154,7 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
       const s = this.state.story; s.done = true; this.save();
       const done = U.storage.get('nk_story_done', {}); done[s.species] = true; U.storage.set('nk_story_done', done);
       NK.UI.objective('Story complete — free play');
-      NK.UI.open('message', { title: 'Dawn — ' + this.storyData().title, text: this.fmt(this.storyData().ending) + '\n\n✦ Story complete. You can keep caring for your pet in free play, or start another animal’s story from the main menu.', button: 'Continue' });
+      NK.UI.open('message', { title: 'Dawn — ' + this.storyData().title, text: this.fmt(this.storyData().ending) + NK.Design.report(this) + '\n\n✦ Story complete. You can keep caring for your pet in free play, or start another animal’s story from the main menu.', button: 'Continue' });
     },
 
     // ------------------------------------------------ save
@@ -3388,7 +3398,7 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
   UI.enterGame = function (game) {
     UI.game = game; $('#menu').classList.add('hidden'); $('#hud').classList.remove('hidden');
     $('#hud').classList.toggle('vet', game.mode === 'vet');
-    UI.objective(''); UI.close(true); UI.clickHint(true);
+    UI.objective(''); NK.Design.dawnBar(null); UI.close(true); UI.clickHint(true);
     $('#grain').style.display = game.gfx.grain ? 'block' : 'none';
   };
   UI.exitToMenu = function () {
@@ -3453,12 +3463,15 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
     $('#msg-ok').onclick = () => UI.close();
   };
 
+  PANELS.journal = () => { if (!UI.game || UI.game.mode !== 'story') return UI.close(); set('Case journal — ' + UI.game.storyData().title, NK.Design.journal(UI.game)); $('#msg-ok').onclick = () => UI.close(); };
+
   // ---------- pause
   PANELS.pause = () => {
     const g = UI.game;
     set('Paused', `<div class="menu-list">
       <button class="btn primary" data-a="resume">Resume</button>
       ${g && g.mode !== 'vet' ? '<button class="btn" data-a="save">Save game</button>' : ''}
+      ${g && g.mode === 'story' ? '<button class="btn" data-a="journal">Case journal (J)</button>' : ''}
       <button class="btn" data-a="settings">Settings & graphics</button>
       <button class="btn" data-a="help">How to play</button>
       ${g && g.mode !== 'vet' ? '<button class="btn" data-a="recipes">Recipe book</button><button class="btn" data-a="inventory">Inventory</button>' : ''}
@@ -3471,7 +3484,7 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
   };
   PANELS.help = () => set('How to play', `<div class="msg help">
     <b>Move</b> WASD / arrows · <b>Run</b> Shift · <b>Look</b> mouse (click the view to lock the cursor; if your browser blocks it, drag to look) · <b>Touch</b>: left side moves, right side looks.<br>
-    <b>Interact</b> E or click · <b>Flashlight</b> F · <b>Inventory</b> I/Tab · <b>Recipes</b> R · <b>Call pets</b> C · <b>Pause</b> P/Esc${UI.game && UI.game.mode === 'sandbox' ? ' · <b>Store</b> B' : ''}<br><br>
+    <b>Interact</b> E or click · <b>Flashlight</b> F · <b>Inventory</b> I/Tab · <b>Recipes</b> R · <b>Case journal</b> J · <b>Call pets</b> C · <b>Pause</b> P/Esc${UI.game && UI.game.mode === 'sandbox' ? ' · <b>Store</b> B' : ''}<br><br>
     <b>Caring:</b> look at a pet and press E for its care menu. Keep hunger, thirst, hygiene, fun, energy and health up. Harder breeds' needs drop faster and they get sick more easily.<br>
     <b>Kitchen:</b> fill the food bowl and refill water at the sink so pets can help themselves. Cook home-made meals at the stove from ingredients bought on the bedroom laptop.<br>
     <b>Store:</b> the laptop in the bedroom (adopt, food, supplies, medicine, ingredients, emergency vet line).<br>
@@ -3658,8 +3671,8 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
     const list = NK.Breeds.forSpecies(sp);
     const chosen = UI._sbPets || [];
     set(mode === 'story' ? 'Story Mode — choose your companion' : mode === 'sandbox' ? 'Sandbox — choose your pets' : 'Breed Gallery', `
-      <div class="species-tabs">${Object.entries(NK.Breeds.SPECIES).map(([k, v]) => `<button class="tab ${k === sp ? 'on' : ''}" data-sp="${k}">${v.icon} ${v.label}${mode === 'story' && done[k] ? ' ✓' : ''}</button>`).join('')}</div>
-      ${mode === 'story' ? `<div class="story-blurb"><b>${esc(NK.Stories[sp].title)}</b> — ${esc(NK.Stories[sp].intro.replace(/\{pet\}/g, 'your ' + NK.Breeds.SPECIES[sp].single.toLowerCase()))}</div>` : ''}
+      <div class="species-tabs">${Object.entries(NK.Breeds.SPECIES).map(([k, v]) => `<button class="tab ${k === sp ? 'on' : ''}" data-sp="${k}">${v.icon} ${v.label}${mode === 'story' && done[k] ? ' ' + NK.Design.starText(Math.max(1, NK.Design.stars(k))) : ''}</button>`).join('')}</div>
+      ${mode === 'story' ? `<div class="story-blurb"><b>${esc(NK.Stories[sp].title)}</b> — ${esc(NK.Stories[sp].intro.replace(/\{pet\}/g, 'your ' + NK.Breeds.SPECIES[sp].single.toLowerCase()))}</div>${NK.Design.ledgerHtml()}` : ''}
       <div class="adopt-wrap"><div class="adopt-list">${list.map(x => `<div class="ad ${x.id === sel ? 'sel' : ''}" data-b="${x.id}"><span>${esc(x.name)}</span>${stars(x.difficulty)}</div>`).join('')}</div>
       <div class="adopt-prev"><div id="prev-holder" class="prev"></div>
         <h4>${esc(b.name)}</h4><div>${NK.Breeds.SPECIES[b.species].single} · ${stars(b.difficulty)} ${NK.Breeds.difficultyLabel(b.difficulty)} care</div>
@@ -3876,5 +3889,6 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
   // on-screen touch buttons → synthetic key presses
   document.querySelectorAll('#touch-btns button').forEach(b => b.addEventListener('touchstart', (e) => { e.preventDefault(); const code = b.dataset.k; document.dispatchEvent(new KeyboardEvent('keydown', { code })); setTimeout(() => document.dispatchEvent(new KeyboardEvent('keyup', { code })), 60); }));
 </script>
+<script src="design.js"></script>
 </body>
 </html>
