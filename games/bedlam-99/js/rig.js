@@ -152,7 +152,7 @@ class Body{ // one visible brawler: meshes + rig
   static part(op,l,q){const p=bodyParams(l);if(op==='body')p.over=null;const k=op+JSON.stringify(p)+l.h+q,M=Forge.C||=new Map();let r=M.get(k);if(r){M.delete(k);M.set(k,r);return r}r=Forge.run(op,p,q);M.set(k,r);r.then(()=>r.ok=1,()=>M.delete(k));if(M.size>(View.mobile?14:34))M.delete(M.keys().next().value);return r}
   static coat(l){return!!(l.over&&Sculpt.LAYERS[l.over])}
   /* asks the helpers for a body that will be wanted soon; make() picks the finished work up */
-  static ahead(l,q=1){if(!Forge.ws.length)return;if(Body.coat(l))Body.part('over',l,q);Body.part('body',l,q)}
+  static ahead(l,q=1){if(!Forge.ws.length||(navigator.hardwareConcurrency||2)<4)return;if(Body.coat(l))Body.part('over',l,q);Body.part('body',l,q)}
   static async make(l,q=1){const c=Body.coat(l)?Body.part('over',l,q):null,r=await Body.part('body',l,q),o=c?await c:null;return new Body(l,o&&o.over?{...r,over:o.over}:r,q>1.9)}
   /* for the menus: whoever is picked is on screen as soon as the body is ready */
   static async quick(l){const r=await Body.part('body',l,1);return new Body(l,r,false,true)}
