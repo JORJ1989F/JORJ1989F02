@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
-
 <title>FreePlay</title>
 <meta name="author" content="Jack Orville Rose Jr">
 <!-- Produced by Jack Orville Rose Jr -->
@@ -41,9 +40,10 @@
 <link rel="modulepreload" href="./js/pals.js">
 <link rel="modulepreload" href="./js/stars.js">
 <link rel="modulepreload" href="./vendor/three/addons/geometries/RoundedBoxGeometry.js">
+<link rel="preload" as="style" href="./style.css">
 <link rel="preload" as="font" type="font/woff2" href="./fonts/bungee.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/familjen.woff2" crossorigin>
-<link rel="preload" as="image" href="./tex/brush_c.webp" fetchpriority="low">
+<link rel="preload" as="image" href="./tex/brush_c.webp" fetchpriority="high">
 <link rel="prefetch" href="./tex/grass_c.webp">
 <link rel="prefetch" href="./tex/grass_n.webp">
 <link rel="prefetch" href="./tex/grass_o.webp">
