@@ -2,8 +2,8 @@
 /* Manufacturing Point — NARRATED MODE
    VOICE ENGINES (press T to switch, Y / Shift+Y to change voice inside the engine):
      browser = your browser's built-in speech (instant, no download)
-     kokoro  = Kokoro-82M neural voice running in your browser (kokoro-js from jsDelivr; WebGPU or WASM; model downloads from Hugging Face on first use, tens of MB, then cached)
-     piper   = Piper neural voices running in your browser (@mintplex-labs/piper-tts-web from jsDelivr; voice file downloads on first use)
+     kokoro  = Kokoro-82M neural voice running in your browser (kokoro-js in vendor/voices; WebGPU or WASM; model downloads from Hugging Face on first use, tens of MB, then cached)
+     piper   = Piper neural voices running in your browser (piper-tts-web in vendor/voices; voice file downloads on first use)
      server  = any OpenAI-compatible /v1/audio/speech server you run (e.g. kokoro-web / Kokoro-FastAPI); URL is asked once and saved
    Neural engines play through WebAudio, so the MP4 exporter records them directly (no tab-audio sharing prompt).
    If a neural engine fails to load, narration falls back to the browser voice and says so.
@@ -51,10 +51,10 @@ const dec=async blob=>{const ab=await blob.arrayBuffer();return await new Promis
 // Kokoro and Piper run inside a module Web Worker so model download, set-up and speech generation never block the game
 // (before r10 they ran on the main thread and froze the 3D view for seconds when the engine or voice changed).
 const WSRC=`let K=null,P=null;
-async function kok(){if(K)return K;K=(async()=>{const m=await import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.0/+esm');const gpu=!!(self.navigator&&navigator.gpu);
+async function kok(){if(K)return K;K=(async()=>{const m=await import('${new URL('vendor/voices/',document.baseURI).href}kokoro/kokoro.web.js');const gpu=!!(self.navigator&&navigator.gpu);
  try{return await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:gpu?'fp32':'q8',device:gpu?'webgpu':'wasm'});}
  catch(e){if(!gpu)throw e;return await m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{dtype:'q8',device:'wasm'});}})();K.catch(()=>{K=null;});return K;}
-async function pip(){if(P)return P;P=import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web/+esm');P.catch(()=>{P=null;});return P;}
+async function pip(){if(P)return P;P=import('${new URL('vendor/voices/',document.baseURI).href}piper/piper-tts-web.js');P.catch(()=>{P=null;});return P;}
 onmessage=async e=>{const d=e.data;try{
  if(d.op==='load'){if(d.eng==='kokoro')await kok();else await pip();postMessage({id:d.id,ok:1});return;}
  if(d.eng==='kokoro'){const t=await kok();const a=await t.generate(d.text,{voice:d.voice});const f=a.audio instanceof Float32Array?a.audio:new Float32Array(a.audio);postMessage({id:d.id,pcm:f,sr:a.sampling_rate||24000},[f.buffer]);return;}
@@ -69,9 +69,9 @@ function wload(eng,label){if(WK.ready[eng])return WK.ready[eng];toast('Loading '
  WK.ready[eng]=wcall({op:'load',eng}).then(r=>{N.loading=null;sync();toast(label+' ready');document.dispatchEvent(new CustomEvent('kpn',{detail:'ready'}));return r;},e=>{N.loading=null;WK.ready[eng]=null;sync();throw e;});return WK.ready[eng];}
 async function loadKokoro(){return wload('kokoro','Kokoro voice (first time downloads tens of MB)');}
 async function loadPiper(){return wload('piper','Piper voice');}
-async function loadKitten(){if(A.kitten)return A.kitten;A.kitten=(async()=>{if(!navigator.gpu)throw new Error('Kitten TTS needs WebGPU');toast('Loading Kitten TTS — first time downloads the model…','warn');return await import('https://cdn.jsdelivr.net/npm/kitten-tts-webgpu@0.1.1/+esm');})();A.kitten.catch(()=>{A.kitten=null;});return A.kitten;}
-const HV='https://cdn.jsdelivr.net/npm/@met4citizen/headtts@1.3';
-async function loadHead(){if(A.head)return A.head;A.head=(async()=>{toast('Loading HeadTTS (Kokoro) — first time downloads the model…','warn');const m=await import(HV+'/+esm');const c=actx();
+async function loadKitten(){if(A.kitten)return A.kitten;A.kitten=(async()=>{if(!navigator.gpu)throw new Error('Kitten TTS needs WebGPU');toast('Loading Kitten TTS — first time downloads the model…','warn');return await import(new URL('vendor/voices/kitten/index.js',document.baseURI).href);})();A.kitten.catch(()=>{A.kitten=null;});return A.kitten;}
+const HV=new URL('vendor/voices/headtts',document.baseURI).href;
+async function loadHead(){if(A.head)return A.head;A.head=(async()=>{toast('Loading HeadTTS (Kokoro) — first time downloads the model…','warn');const m=await import(HV+'/modules/headtts.mjs');const c=actx();
  const h=new m.HeadTTS({endpoints:['webgpu','wasm'],audioCtx:c,workerModule:HV+'/modules/worker-tts.mjs',dictionaryURL:HV+'/dictionaries/',languages:['en-us'],voices:['af_bella','am_fenrir']});await h.connect();h._v=null;return h;})();A.head.then(()=>toast('HeadTTS ready'),()=>{A.head=null;});return A.head;}
 async function synth(text,eng){const v=nvoice(eng);
  if(eng==='kokoro'||eng==='piper'){await (eng==='kokoro'?loadKokoro():loadPiper());const r=await wcall({op:'gen',eng,text,voice:v});
