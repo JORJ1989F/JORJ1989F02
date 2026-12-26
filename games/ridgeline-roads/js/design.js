@@ -39,7 +39,8 @@
   const stars = i => '★'.repeat(i) + '☆'.repeat(5 - i);
 
   const css = document.createElement('style');
-  css.textContent = `#rb-tab,#rb-box,#rb-radio{position:fixed;font:13px system-ui,sans-serif;color:#f4ecdc;border-radius:0;z-index:40}
+  css.textContent = `.hud.card,.hud .card,.card .bar,.card .bar i,button,#g5pan .box,#g5pan .ach,#g5pan kbd,#g5slip,kbd{border-radius:0!important}
+  #rb-tab,#rb-box,#rb-radio{position:fixed;font:13px system-ui,sans-serif;color:#f4ecdc;border-radius:0;z-index:40}
   #rb-tab{left:0;top:42%;background:#1b1f22;border:2px solid #ffc23d;border-left:0;padding:10px 6px;cursor:pointer;writing-mode:vertical-rl;font-weight:700}
   #rb-box{left:8px;top:14%;width:min(360px,88vw);max-height:72vh;overflow:auto;background:rgba(27,31,34,.97);border:2px solid #ffc23d;padding:12px 14px;z-index:60}
   #rb-box button{background:#2a2f33;color:#f4ecdc;border:1px solid #6a6f74;border-radius:0;padding:5px 10px;margin:0 4px 6px 0;cursor:pointer;font:600 12px system-ui}
