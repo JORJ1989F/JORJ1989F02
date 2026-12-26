@@ -5,7 +5,7 @@ import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {ShaderPass} from 'three/addons/postprocessing/ShaderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {World} from './world.js';import {loadBodies} from './body.js';import {Sim,HX,RIM,DIFF} from './sim.js';import {Actor,makeBall,Trail,Fx,marker,blob} from './view.js';import {CREWS,COURTS} from './roster.js';import {sound} from './audio.js';
+import {World,THEMES} from './world.js';import {TALK,challenges,list,coach,courtArt,ladderStrip} from './design.js';import {loadBodies} from './body.js';import {Sim,HX,RIM,DIFF} from './sim.js';import {Actor,makeBall,Trail,Fx,marker,blob} from './view.js';import {CREWS,COURTS} from './roster.js';import {sound} from './audio.js';
 const $=i=>document.getElementById(i),{min,max,abs,sin,cos,exp,PI,hypot,round}=Math,clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t;
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches,sp0=ms=>new Promise(r=>setTimeout(r,ms));
 /* ---- saved choices ---- */
@@ -37,6 +37,7 @@ async function boot(){
   const small=min(innerWidth,innerHeight)<620;let n=0;for(const c of CREWS){const a=[];for(const p of c.players){a.push(new Actor(S,p,c));await bar(20+(++n)*4.6,'Lacing up '+p.first+' '+p.last)}actors.push(a)}
   ballM=makeBall();S.add(ballM);trail=new Trail(S,22,.1);for(let i=0;i<4;i++)auras.push(new Trail(S,20,.24));fx=new Fx(S);mk=[marker(S),marker(S)];ballS=blob(S);
   await bar(96,'Catching the breeze');quality(cfg.q==='auto'?(small?1:2):QN.indexOf(cfg.q));W.score(CREWS[0],CREWS[1],0,0,'0:00','');sound.set('music',cfg.music);sound.set('sfx',cfg.sfx);
+  for(const b of document.querySelectorAll('#ocourt button')){const i=+b.dataset.set.split(':')[1];b.insertAdjacentHTML('afterbegin',courtArt(THEMES[COURTS[i].id]))}
   title();$('load').classList.add('gone');setTimeout(()=>$('load').remove(),500);last=performance.now();requestAnimationFrame(loop)
 }
 function field(a,b){actors.forEach((c,i)=>c.forEach(x=>x.g.visible=i===a||i===b))}
@@ -55,6 +56,7 @@ function draw(){
   const L=cfg.mode==='ladder';if(L){cfg.foe=LAD(cfg.crew)[cfg.rung];}if(cfg.foe===cfg.crew)cfg.foe=(cfg.crew+1)%NC;A=cfg.crew;B2=cfg.foe;field(A,B2);court(L?cfg.rung%3:cfg.court);
   const card=(c,el,lab)=>{const t=CREWS[c];el.style.setProperty('--a',t.a);el.querySelector('small').textContent=lab;el.querySelector('h2').textContent=t.name;el.querySelector('p').textContent=el.id==='cb'&&cfg.mode!=='two'?t.scout:t.line;el.querySelector('.sty').textContent=t.style;
     el.querySelector('.st').innerHTML=t.players.map(p=>`<div><b>${p.first} ${p.last}</b>${['speed','range','dunk','def'].map(k=>`<span><i>${{speed:'Speed',range:'Range',dunk:'Dunks',def:'Defense'}[k]}</i><u><s style="width:${p.st[k]*10}%"></s></u></span>`).join('')}</div>`).join('')};
+  $('ladder').hidden=!L;if(L)$('ladder').innerHTML=ladderStrip(LAD(cfg.crew),cfg.rung);
   card(A,$('ca'),cfg.mode==='two'?'Player 1':'Your crew');card(B2,$('cb'),L?`Ladder ${cfg.rung+1} of ${RUNGS}, ${DIFF[LDIFF[cfg.rung]].n}`:cfg.mode==='two'?'Player 2':'Opponent');
   for(const b of document.querySelectorAll('#setup [data-set]')){const[k,v]=b.dataset.set.split(':');b.setAttribute('aria-pressed',String(cfg[k])===v)}
   $('cb').querySelectorAll('.ar').forEach(b=>b.hidden=L);$('ocourt').hidden=$('odiff').hidden=L;$('odiff').hidden=L||cfg.mode==='two';save()
@@ -67,12 +69,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     q:()=>{const o=['auto','low','medium','high'];cfg.q=o[(o.indexOf(cfg.q)+1)%4];quality(cfg.q==='auto'?2:QN.indexOf(cfg.q));opts()}})[a]?.()});
 let prev='title';
 function opts(){$('ocam').textContent=cfg.cam?'Camera: chase':'Camera: broadcast';$('omus').textContent='Music: '+(cfg.music?'on':'off');$('osfx').textContent='Effects: '+(cfg.sfx?'on':'off');$('oslow').textContent='Dunk slow motion: '+(cfg.slow?'on':'off');$('oq').textContent='Graphics: '+cfg.q;save()}
-function pause(p){if(mode!=='play'||over)return;paused=p;sound.pause(p);if(p){opts();show('pause')}else{show('');$('gl').focus()}}
+function pause(p){if(mode!=='play'||over)return;paused=p;sound.pause(p);if(p){$('pc').innerHTML=cfg.mode==='two'?'':list(challenges(sim,B2).map(([t,ok],i)=>[t,i>0&&ok]));opts();show('pause')}else{show('');$('gl').focus()}}
 function tip(){mode='play';paused=false;over=0;show('');sound.start();sound.play('go');const L=cfg.mode==='ladder';draw();for(const c of actors)for(const x of c)x.mood=0;
   sim=new Sim([CREWS[A],CREWS[B2]],{len:cfg.len,diff:L?LDIFF[cfg.rung]:cfg.mode==='two'?1:cfg.diff});sim.human=[true,cfg.mode==='two'];sim.startRound();snap=true;ts=1;slow=0;hud(true);
   for(const[i,c]of[[0,A],[1,B2]]){const t=CREWS[c];$('t'+i).style.setProperty('--a',t.a);$('t'+i).style.setProperty('--b',t.b);$('n'+i).textContent=innerWidth<560?t.short:t.name}
-  document.body.classList.toggle('two',cfg.mode==='two');$('gl').focus();hint(document.body.classList.contains('touch')?'Hold turbo and shoot near the hoop to dunk':cfg.mode==='two'?'Player 1: WASD, F, G, left shift. Player 2: arrows, K, L, right shift':'J pass or steal, K shoot or jump, Q spin, Shift turbo',5)}
-function finish(){const s=sim,w=s.score[0]>s.score[1],L=cfg.mode==='ladder';$('rt').textContent=cfg.mode==='two'?CREWS[w?A:B2].name+' win':w?(L&&cfg.rung===RUNGS-1?'Ladder champions':'You win'):'Beaten this time';
+  document.body.classList.toggle('two',cfg.mode==='two');$('gl').focus();banter(1);hint(document.body.classList.contains('touch')?'Hold turbo and shoot near the hoop to dunk':cfg.mode==='two'?'Player 1: WASD, F, G, left shift. Player 2: arrows, K, L, right shift':'J pass or steal, K shoot or jump, Q spin, Shift turbo',5)}
+function banter(k){const t=TALK[CREWS[B2].id],e=$('banter');e.querySelector('b').textContent=t[0];e.querySelector('span').textContent=t[k];e.style.setProperty('--a',CREWS[B2].a);e.hidden=false;e.classList.remove('on');void e.offsetWidth;e.classList.add('on')}
+function finish(){const s=sim,w=s.score[0]>s.score[1],L=cfg.mode==='ladder';const two=cfg.mode==='two';$('rx').hidden=two;if(!two){const c=challenges(s,B2),n=c.filter(x=>x[1]).length,id=CREWS[B2].id;cfg.stars={...cfg.stars};const best=Math.max(n,cfg.stars[id]||0);cfg.stars[id]=best;$('rq').innerHTML=`\u201c${TALK[id][w?3:2]}\u201d <b>${TALK[id][0]}</b>`;$('rc').innerHTML=list(c);$('rk').textContent=`${n} of 3 this match. Best against ${CREWS[B2].name}: ${best} of 3. ${coach(s)}`}$('banter').hidden=true;$('rt').textContent=cfg.mode==='two'?CREWS[w?A:B2].name+' win':w?(L&&cfg.rung===RUNGS-1?'Ladder champions':'You win'):'Beaten this time';
   $('rs').innerHTML=`<b style="--a:${CREWS[A].a}">${s.score[0]}</b><b style="--a:${CREWS[B2].a}">${s.score[1]}</b>`;
   $('rb').innerHTML='<tr><th>Player</th><th>Points</th><th>Shots</th><th>Dunks</th><th>Assists</th><th>Steals</th><th>Blocks</th></tr>'+s.p.map(p=>`<tr style="--a:${CREWS[p.team?B2:A].a}"><td>${p.c.first} ${p.c.last}</td><td>${p.box.pts}</td><td>${p.box.fgm}/${p.box.fga}</td><td>${p.box.dunk}</td><td>${p.box.ast}</td><td>${p.box.stl}</td><td>${p.box.blk}</td></tr>`).join('');
   let n='Rematch';if(L){if(w){n=cfg.rung===RUNGS-1?'Climb again':'Next crew';cfg.rung=(cfg.rung+1)%RUNGS}else n='Try again'}$('rn').textContent=n;save();hud(false);show('result')}
