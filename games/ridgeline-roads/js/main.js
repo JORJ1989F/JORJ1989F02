@@ -620,8 +620,8 @@ function frame(now) {
   if (state === 'play' && job) {
     const t = job.stage === 'pickup' ? job.a : job.b, d = Math.hypot(t.x - me.x, t.z - me.z);
     if (d < 10) {
-      if (job.stage === 'pickup') { job.stage = 'deliver'; job.t0 = now; setBeacon(job.b, 0x3fd3c6); g5.onPickup(job); chime(660); }
-      else { const dist = Math.hypot(job.a.x - job.b.x, job.a.z - job.b.z), secs = (now - job.t0) / 1000, base = Math.round(15 + dist / 25), pay = g5.deliver(job, base);
+      if (job.stage === 'pickup') { job.stage = 'deliver'; job.t0 = now; setBeacon(job.b, 0x3fd3c6); g5.onPickup(job); chime(660); dispatchEvent(new CustomEvent('rr:pickup', { detail: { job } })); }
+      else { const dist = Math.hypot(job.a.x - job.b.x, job.a.z - job.b.z), secs = (now - job.t0) / 1000, base = Math.round(15 + dist / 25), pay = g5.deliver(job, base); dispatchEvent(new CustomEvent('rr:delivered', { detail: { job, pay } }));
         cash += pay; deliveries++; save(); toast(`Delivered to ${job.b.p.n}. +$${pay}`, 2000); chime(880); job = null; beacon.visible = false; $('job').classList.remove('on'); }
     }
     if (job) {
