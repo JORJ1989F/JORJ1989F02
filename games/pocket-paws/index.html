@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="pocket-paws" data-levels="story"></script>
+<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="pocket-paws" data-levels="story" data-look="cap:1.1"></script>
+<script src="../shared/rumble.js" data-power="0.7" data-bridge="1" data-map='{"eat":"tick","level":"good"}'></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="../shared/fonts/quiet-emoji.woff2" crossorigin>
@@ -588,7 +589,7 @@ body.mobile .sortbtn { display: none; }
 body.mobile .fact-line { overflow-wrap: anywhere; }
 
 </style>
-<link rel="stylesheet" href="skin.css"><script src="../shared/truelight.js" data-look='{"detail":0.6,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#menu .menu-row" data-cls="btn"></script><script src="../shared/ink-emoji/ink.js" data-for="Nunito, Fredoka"></script>
+<link rel="stylesheet" href="skin.css"><script src="../shared/truelight.js" data-look='{"start":0,"detail":0.6,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#menu .menu-row" data-cls="btn"></script><script src="../shared/ink-emoji/ink.js" data-for="Nunito, Fredoka"></script>
 </head>
 <body>
 <!-- line icon set (square caps, mitred joins: no rounded edges) -->
@@ -2897,7 +2898,7 @@ Sea Otter|North Pacific|Uses rocks as tools; a keystone species protecting kelp 
   PS.guessPreset = function () {
     const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
     const cores = navigator.hardwareConcurrency || 4;
-    if (mobile) return cores >= 8 ? 'low' : 'potato';
+    return 'low';
     if (cores >= 12) return 'high';
     return 'medium';
   };
@@ -4045,7 +4046,7 @@ Sea Otter|North Pacific|Uses rocks as tools; a keystone species protecting kelp 
     o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + 0.02);
   }
 
-  A.sfx = function (name) {
+  A.sfx = function (name) {window.Rumble&&Rumble.sfx(name);
     if (!A.sfxOn || !ensure() || ctx.state !== 'running') return;
     switch (name) {
       case 'click': tone(880, 0.06, 'triangle', 0.15); break;

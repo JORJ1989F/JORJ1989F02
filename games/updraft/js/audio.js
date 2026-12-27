@@ -16,7 +16,7 @@ export const sound={
   pause(p){if(A)p?A.suspend():A.resume()},
   heat(v){heat=v},
   crowd(v){if(!A)return;const g=crowdG.gain,t=A.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.03+v*.32,t,.07);g.setTargetAtTime(.035,t+.5+v*1.1,.9)},
-  play(k,v=1){if(!A||!on.sfx)return;const r=.94+Math.random()*.12;({
+  play(k,v=1){window.Rumble&&Rumble.sfx(k);if(!A||!on.sfx)return;const r=.94+Math.random()*.12;({
     dribble:()=>{tone(150*r,58,.11,.42*v);noise(.03,.12*v,'lowpass',1400,500)},
     swish:()=>{noise(.2,.42,'bandpass',4200,1500,1.2,.02);noise(.12,.2,'highpass',5200,3000,1,.05)},
     rim:()=>{for(const f of[523,1187,1741,2630])tone(f*r,f*r*.985,.24,.07*v,'triangle');noise(.05,.16*v,'bandpass',1800,900)},

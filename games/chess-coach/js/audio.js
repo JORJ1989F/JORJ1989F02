@@ -65,7 +65,7 @@
       src.start(t0); src.stop(t0 + dur + 0.02);
     }
 
-    play(name) {
+    play(name) {window.Rumble&&Rumble.sfx(name);
       if (!this.enabled || !this.ensure()) return;
       switch (name) {
         case 'move': // wooden "tock"

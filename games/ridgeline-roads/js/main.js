@@ -872,7 +872,7 @@ g5 = initGame5({ pauseMenu: (box, resume) => {
       tg.appendChild(xs); }
     box.insertBefore(tg, box.children[2] || null); box.insertBefore(bar, box.children[2] || null);
   }, S, P, keys, world, life, scene, camera, truck, ENV, beacon, toast, chime, audio: () => audio, soundOn: () => soundOn, playing: () => state === 'play' && !pending, job: () => job,
-  addCash: n => { if (!unlimited) { cash += n; save(); } }, limit: () => curLimit, shake: k => { bumpK = Math.max(bumpK, k); } });
+  addCash: n => { if (!unlimited) { cash += n; save(); } }, limit: () => curLimit, shake: k => { window.Rumble&&Rumble.shake(k); bumpK = Math.max(bumpK, k); } });
 MD = initModes({ getCam: () => camMode, S, P, keys, world, life, scene, camera, renderer, truck, ENV, sky, grass, DRIVE, toast, chime, makePerson, toggleFoot, g5,
   audio: () => audio, soundOn: () => soundOn, TU: () => TU, pos, here, fmtDist: d => g5.fmtDist(d), addCash: n => { if (!unlimited) { cash += n; save(); } },
   ll2w: (lon, lat) => { const [fx, fy] = lonlatToTile(lon, lat); return [(fx - world.ox) * TS, (fy - world.oy) * TS]; },

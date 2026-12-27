@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="critter-haven"></script>
+<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="critter-haven" data-look="cap:1.6"></script>
+<script src="../shared/rumble.js" data-power="0.7" data-bridge="1"></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="../shared/fonts/quiet-emoji.woff2" crossorigin>
@@ -339,7 +340,7 @@ body.mobile .mob-only { display: inherit; }
 .trait .row { display: flex; justify-content: space-between; gap: 8px; }
 
 </style>
-<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/truelight.js" data-look='{"detail":0,"ao":0,"bounce":0,"bloom":0.06,"clarity":0.35,"film":0.25,"calm":0.08,"sharp":0.25,"vig":0.12,"grain":0.008,"warm":0.08}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#menu" data-at=".foot"></script><script src="../shared/ink-emoji/ink.js" data-for="Nunito, Fraunces"></script>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/truelight.js" data-look='{"start":0,"detail":0,"ao":0,"bounce":0,"bloom":0.06,"clarity":0.35,"film":0.25,"calm":0.08,"sharp":0.25,"vig":0.12,"grain":0.008,"warm":0.08}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#menu" data-at=".foot"></script><script src="../shared/ink-emoji/ink.js" data-for="Nunito, Fraunces"></script>
 </head>
 <body>
 <canvas id="game"></canvas>
@@ -5298,7 +5299,7 @@ exotic:Meerkat|Suricata suricatta|Southern Africa|0.6–1 kg|12–14 y|Least Con
     toast(msg, kind) { this.ui && this.ui.toast(msg, kind); }
     float(pet, txt) { if (!pet || !pet.node) return; const h = (pet.rig && pet.rig.height || 0.3) * (pet.node.scl[0] || 1); this.floats.push({ pet, txt, t: 0, off: [0, h + 0.05, 0], dx: (Math.random() - 0.5) * 30 }); }
     float3(pos, txt) { this.floats.push({ pos, txt, t: 0, off: [0, 0, 0], dx: (Math.random() - 0.5) * 30 }); }
-    sfx(kind) {
+    sfx(kind) {window.Rumble&&Rumble.sfx(kind);
       if (!this.settings.sound) return;
       try {
         if (!this.audio) this.audio = new (window.AudioContext || window.webkitAudioContext)();

@@ -14,7 +14,7 @@ const O = save.set;
 
 /* ---------- picture ---------- */
 /* phones and tablets start one step lower; Auto drops further if frames come slowly */
-export let R3, CAM, pipe, W = null; let quality = matchMedia('(pointer:coarse)').matches ? 1 : 2, prK = 1;
+export let R3, CAM, pipe, W = null; let quality = 0, prK = 1;
 export function initView() {
   R3 = new THREE.WebGLRenderer({ canvas: $('#view'), antialias: false, powerPreference: 'high-performance', alpha: false }); R3.toneMapping = THREE.NoToneMapping; R3.outputColorSpace = THREE.LinearSRGBColorSpace; R3.shadowMap.enabled = true; R3.shadowMap.type = THREE.PCFSoftShadowMap; R3.shadowMap.autoUpdate = false; R3.localClippingEnabled = true; R3.info.autoReset = false; GFX.r = R3;
   CAM = new THREE.PerspectiveCamera(72, 1, .06, 900); CAM.rotation.order = 'YXZ'; pipe = new Pipe(CAM); addEventListener('resize', size); setQuality();

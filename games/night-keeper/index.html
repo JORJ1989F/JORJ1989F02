@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="night-keeper" data-levels="story"></script>
+<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="night-keeper" data-levels="story" data-look="cap:1.1"></script>
+<script src="../shared/rumble.js" data-map='{"growl":"hurt","heartbeat":"tap","stinger":"heavy","creak":"tick","static":"tap"}'></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="../shared/ink-emoji/ink-emoji.woff2" crossorigin>
@@ -168,7 +169,7 @@ details { margin-top: 10px; } summary { cursor: pointer; color: var(--dim); }
 @media (max-width: 760px) { .adopt-wrap, .vet-grid, .actions, .grid2 { grid-template-columns: 1fr; } .needs { grid-template-columns: 1fr 1fr; } #menu { padding: 0 6vw; background: rgba(0,0,0,.6); } #objective { max-width: 55vw; font-size: 13px; } #hud-pets { width: 160px; } .prev { height: 220px; } }
 
 </style>
-<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/truelight.js" data-look='{"detail":0.9,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0,"wood":0.7}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu=".menu-list" data-cls="btn" data-look="fps" data-play="#hud:not(.hidden)" data-block=".panel.show"></script><!-- Produced by Jack Orville Rose Jr --><script src="../shared/ink-emoji/ink.js" data-for="Literata, Special Elite"></script>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/truelight.js" data-look='{"start":0,"detail":0.9,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0,"wood":0.7}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu=".menu-list" data-cls="btn" data-look="fps" data-play="#hud:not(.hidden)" data-block=".panel.show"></script><!-- Produced by Jack Orville Rose Jr --><script src="../shared/ink-emoji/ink.js" data-for="Literata, Special Elite"></script>
 <style>
 /* a phone held sideways */
 #menu{overflow-y:auto;align-items:safe center!important}
@@ -343,7 +344,7 @@ window.NK = window.NK || {};
       // rough guess based on device hints, used on first launch
       const cores = navigator.hardwareConcurrency || 4; const mem = navigator.deviceMemory || 4;
       const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
-      if (mobile) return cores >= 8 ? 'low' : 'potato';
+      return 'low';
       if (cores >= 16 && mem >= 8) return 'high';
       if (cores >= 8) return 'medium';
       return 'low';
@@ -1233,7 +1234,7 @@ Catahoula Leopard Dog:l:short:floppy:long:straight:merle:blue:gray:4:oddeye`;
   SFX.bleat = (pos) => { const t = now(); const o = osc('sawtooth', 600); const vib = osc('sine', 9); const vg = A.ctx.createGain(); vg.gain.value = 40; vib.connect(vg); vg.connect(o.frequency); const f = A.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 2; const g = A.ctx.createGain(); env(g, t, 0.05, 0.25, 0.5, 0.2); o.connect(f); f.connect(g); g.connect(out(pos)); o.start(t); vib.start(t); o.stop(t + 0.9); vib.stop(t + 0.9); };
   SFX.bubble = (pos) => { for (let k = 0; k < 5; k++) { const t = now() + k * 0.09 + Math.random() * 0.05; const o = osc('sine', 500 + Math.random() * 600); o.frequency.exponentialRampToValueAtTime(1400, t + 0.05); const g = A.ctx.createGain(); env(g, t, 0.003, 0.08, 0.05); o.connect(g); g.connect(out(pos)); o.start(t); o.stop(t + 0.08); } };
 
-  A.play = function (name, pos, a, b) { if (!A.ctx || !SFX[name]) return; try { SFX[name](pos, a, b); } catch (e) { console.warn('sfx', name, e); } };
+  A.play = function (name, pos, a, b) {window.Rumble&&Rumble.sfx(name); if (!A.ctx || !SFX[name]) return; try { SFX[name](pos, a, b); } catch (e) { console.warn('sfx', name, e); } };
   NK.Audio = A;
 })(window.NK);
 

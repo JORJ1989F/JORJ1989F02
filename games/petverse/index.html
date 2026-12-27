@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>  <meta charset="utf-8"><script src="../shared/gamekit.js" data-game="petverse" data-levels="story"></script>
+<head>  <meta charset="utf-8"><script src="../shared/gamekit.js" data-game="petverse" data-levels="story" data-look="cap:1.1"></script>
+<script src="../shared/rumble.js" data-bridge="1"></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="../shared/fonts/quiet-emoji.woff2" crossorigin>
@@ -455,7 +456,7 @@ body.mobile #petPanel.collapsed .pp-head { margin-bottom: 6px; }
 
 </style>
   <!-- three.js r149 (falls back to r128 on cdnjs) -->
-  <script src="../shared/truelight.js" data-look='{"detail":0.75,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script>
+  <script src="../shared/truelight.js" data-look='{"start":0,"detail":0.75,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script>
 <script src="../pets-shared/vendor/three.min.js"></script><script src="../pets-shared/deluxe.js"></script><script src="../pets-shared/scenery.js"></script><script src="coast.js"></script>
   <script>window.THREE || document.write('<script src="../pets-shared/vendor/three.min.js"><\/script>');</script>
 <link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu=".menu-card"></script><script src="../shared/ink-emoji/ink.js" data-for="Figtree, Baloo 2"></script>
@@ -4852,7 +4853,7 @@ PS.Game = (function () {
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
     del(k) { try { localStorage.removeItem(k); } catch (e) { } }
   };
-  G.settings = Object.assign({ preset: 'medium', fps: true, labels: true, autoRotateMenu: true }, ls.get(SET_KEY) || {});
+  G.settings = Object.assign({ preset: 'low', fps: true, labels: true, autoRotateMenu: true }, ls.get(SET_KEY) || {});
   G.saveSettings = () => ls.set(SET_KEY, G.settings);
   G.hasSave = () => !!ls.get(SAVE_KEY);
 

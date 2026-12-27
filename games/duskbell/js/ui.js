@@ -57,7 +57,7 @@ const on = (el, sel, f) => el.querySelectorAll(sel).forEach(b => b.addEventListe
 const barHTML = (v, m, c = '') => `<div class="bar ${c}"><u class="${!c && v < m * .3 ? 'low' : ''}" style="transform:scaleX(${clamp(v / m)})"></u></div>`;
 
 const Settings = { res: 'auto', detail: 'auto', speed: 1, timing: 'on', difficulty: 'normal', music: 6, sfx: 8 };
-function applySettings() { G.res = Settings.res; G.detail = Settings.detail; if (G.sun && Settings.detail !== 'auto') G.setDetail(Settings.detail === 'low'); if (G.css) G.size(...G.css); Clock.speed = +Settings.speed; A.vol.music = Settings.music / 10; A.vol.sfx = Settings.sfx / 10; A.level(); try { localStorage.setItem('duskbell-settings', JSON.stringify(Settings)); } catch { } }
+function applySettings() { G.res = Settings.res; G.detail = Settings.detail; if (G.sun) G.setDetail(Settings.detail !== 'high'); if (G.css) G.size(...G.css); Clock.speed = +Settings.speed; A.vol.music = Settings.music / 10; A.vol.sfx = Settings.sfx / 10; A.level(); try { localStorage.setItem('duskbell-settings', JSON.stringify(Settings)); } catch { } }
 try { Object.assign(Settings, JSON.parse(localStorage.getItem('duskbell-settings') || '{}')); } catch { }
 function settingsHTML() { const sel = (k, o) => `<select id="set-${k}" data-k="${k}">${o.map(([v, t]) => `<option value="${v}" ${String(Settings[k]) === String(v) ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   return `<label class="opt">Picture quality<span id="resnow" class="dim" style="margin-left:auto">Now ${G.w} × ${G.h}</span>${sel('res', [['auto', 'Automatic, up to 4K'], ['2160', '4K (3840 × 2160)'], ['1440', '1440p'], ['1080', '1080p'], ['720', '720p, fastest']])}</label>

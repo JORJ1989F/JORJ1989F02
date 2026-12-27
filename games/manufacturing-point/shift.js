@@ -83,7 +83,7 @@ const NAMES=['Rosa','Dev','Malik','Joan','Tomasz','Priya','Hank','Lena','Omar','
 
 // ---------- sound: everything is synthesised ----------
 let AC=null,hum=null;
-const snd={
+const snd=(o=>window.Rumble?Rumble.wrap(o):o)({
  wake(){if(AC||!sv.snd)return;try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}},
  tone(f,t,o){if(!AC||!sv.snd)return;o=o||{};const n=AC.currentTime+(o.at||0),g=AC.createGain(),s=AC.createOscillator();s.type=o.type||'triangle';s.frequency.setValueAtTime(f,n);if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,n+t);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(o.v||.12,n+.008);g.gain.exponentialRampToValueAtTime(.0008,n+t);s.connect(g).connect(AC.destination);s.start(n);s.stop(n+t+.03);},
  noise(t,o){if(!AC||!sv.snd)return;o=o||{};const L=Math.floor(AC.sampleRate*t),b=AC.createBuffer(1,L,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2);const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type=o.type||'bandpass';f.frequency.value=o.f||1200;f.Q.value=o.q||1;g.gain.value=o.v||.2;s.connect(f).connect(g).connect(AC.destination);s.start(AC.currentTime+(o.at||0));},
@@ -95,7 +95,7 @@ const snd={
  wrench(){[0,.06,.12].forEach(t=>this.noise(.035,{f:1900,v:.25,at:t}));this.tone(240,.08,{v:.07,at:.16});},crew(){this.tone(440,.1,{v:.07});this.tone(587,.14,{v:.07,at:.1});},horn(){this.tone(233,.5,{type:'sawtooth',v:.05});this.tone(277,.5,{type:'sawtooth',v:.05});},
  star(i){this.tone([523,659,880][i],.5,{v:.13});this.tone([1046,1318,1760][i],.6,{v:.05,at:.03});},
  whistle(){this.noise(.9,{f:1500,q:6,v:.25});this.tone(690,.9,{type:'square',v:.035});this.tone(870,.9,{type:'square',v:.03});},
- line(k){if(!AC)return;if(!hum){const g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=240;g.gain.value=0;[55,82.5,110.6].forEach(q=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=q;o.connect(f);o.start();});f.connect(g).connect(AC.destination);hum={g,f};}hum.g.gain.setTargetAtTime(sv.snd?.022*k:0,AC.currentTime,.4);}};
+ line(k){if(!AC)return;if(!hum){const g=AC.createGain(),f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=240;g.gain.value=0;[55,82.5,110.6].forEach(q=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=q;o.connect(f);o.start();});f.connect(g).connect(AC.destination);hum={g,f};}hum.g.gain.setTargetAtTime(sv.snd?.022*k:0,AC.currentTime,.4);}});
 document.addEventListener('pointerdown',()=>snd.wake());document.addEventListener('keydown',()=>snd.wake());
 
 // ---------- small drawing set for the call types ----------

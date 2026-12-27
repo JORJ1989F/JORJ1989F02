@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="zoo-garden" data-levels="story"></script>
+<head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="zoo-garden" data-levels="story" data-look="cap:1.1"></script>
+<script src="../shared/rumble.js" data-power="0.7" data-bridge="1"></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="../shared/ink-emoji/ink-emoji.woff2" crossorigin>
@@ -377,7 +378,7 @@ body:not(.mobile) #zoomdock { right: calc(160px + var(--sa-r)); bottom: calc(96p
 .tabs button.on { background: var(--acc); color: var(--acc-ink); }
 
 </style>
-<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><link rel="stylesheet" href="signs.css"><script src="../shared/truelight.js" data-look='{"detail":0.75,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#title" data-at=".title-foot"></script><script src="../shared/ink-emoji/ink.js" data-for="Atkinson Hyperlegible, Sansita"></script>
+<link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><link rel="stylesheet" href="signs.css"><script src="../shared/truelight.js" data-look='{"start":0,"detail":0.75,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#title" data-at=".title-foot"></script><script src="../shared/ink-emoji/ink.js" data-for="Atkinson Hyperlegible, Sansita"></script>
 </head>
 <body>
 <canvas id="gl"></canvas>
@@ -3736,7 +3737,7 @@ class Game {
   resetAll() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } this.data = { settings: this.data.settings, slots: {} }; }
   get edition() { return this.data.settings.edition || 'exotic'; }
   /* ---------- quality ---------- */
-  autoPreset() { const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); const cores = navigator.hardwareConcurrency || 4; return mobile ? 'low' : cores >= 12 ? 'high' : 'medium'; }
+  autoPreset() { return 'low'; const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); const cores = navigator.hardwareConcurrency || 4; return mobile ? 'low' : cores >= 12 ? 'high' : 'medium'; }
   currentQuality() { const s = this.data.settings; const name = s.preset === 'auto' ? this.autoPreset() : s.preset; if (name === 'custom' && s.custom) return Object.assign({}, QUALITY_PRESETS.medium, s.custom, { label: 'Custom' }); return Object.assign({}, QUALITY_PRESETS[name] || QUALITY_PRESETS.medium); }
   applyQuality(rebuild) { this.Q = this.currentQuality(); this.R.setQuality(this.Q); if (rebuild && this.sceneSpec) this.loadScene(this.sceneSpec, true); }
   /* ---------- time ---------- */
@@ -5165,7 +5166,7 @@ Object.assign(Game.prototype, {
     const a = this.data.ach = this.data.ach || {};
     for (const [id, em, name, desc, fn] of ACHIEVEMENTS) if (!a[id]) { let ok = false; try { ok = fn(this); } catch (e) { } if (ok) { a[id] = Date.now(); this.toast(`🏆 Achievement unlocked: ${em} ${name}`, 'good'); this.sfx('good'); } }
   },
-  autoPreset() { const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); let gpu = ''; try { const gl = this.R.gl; const e = gl.getExtension('WEBGL_debug_renderer_info'); gpu = (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '') + ''; } catch (e) { }
+  autoPreset() { return 'low'; const mobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent); let gpu = ''; try { const gl = this.R.gl; const e = gl.getExtension('WEBGL_debug_renderer_info'); gpu = (e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : '') + ''; } catch (e) { }
     if (/swiftshader|llvmpipe|software|basic render/i.test(gpu)) return 'potato'; if (mobile) return /apple|adreno 7|mali-g7/i.test(gpu) ? 'medium' : 'low'; if (/intel|uhd|iris/i.test(gpu)) return 'low';
     if (/rtx|radeon rx [67]|rx 7|apple m[2-9]|apple m1 (pro|max|ultra)/i.test(gpu)) return 'high'; const cores = navigator.hardwareConcurrency || 4; return cores >= 12 ? 'high' : 'medium'; },
   save() { try { this.data.version = DATA_VERSION; if (this.state) this.data.slots[this.mode] = this.state; localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (e) { if (!this._saveWarned) { this._saveWarned = true; this.toast('⚠️ Saving is unavailable here (private browsing or storage full). Use ☰ Menu → Export save to keep progress.', 'warn'); } } },
@@ -5268,7 +5269,7 @@ Object.assign(Game.prototype, {
     if (this.data.settings.sound && this.data.settings.ambient !== false) { AudioFX.init(this); AudioFX.ambient(sc.env.outdoor ? 'outdoor' : sc.env.type === 'aquarium' ? 'aquarium' : 'indoor', true); }
     if (sc.kind === 'studio' && spec.sp) { const seen = this.data.seen = this.data.seen || []; const k = spec.sp + ':' + spec.vi; if (!seen.includes(k)) { seen.push(k); if (seen.length > 400) seen.shift(); } }
   };
-  const _sfx = P.sfx; P.sfx = function (kind) { if (!this.data.settings.sound) return; if (kind === 'click' && this.data.settings.clickSound === false) return; AudioFX.init(this); if (!AudioFX.ctx) return; const f = { coin: [880, 1320], good: [523, 784], bad: [300, 180], purr: [70, 60], cook: [440, 660], heart: [60, 55], click: [600, 620] }[kind] || [440, 440]; AudioFX.tone(f[0], f[1], kind === 'purr' ? 0.6 : 0.18, kind === 'purr' || kind === 'heart' ? 'sawtooth' : 'sine', kind === 'click' ? 0.02 : 0.06); if (kind === 'good') AudioFX.tone(784, 1046, 0.2, 'sine', 0.05, 0.12); };
+  const _sfx = P.sfx; P.sfx = function (kind) {window.Rumble&&Rumble.sfx(kind); if (!this.data.settings.sound) return; if (kind === 'click' && this.data.settings.clickSound === false) return; AudioFX.init(this); if (!AudioFX.ctx) return; const f = { coin: [880, 1320], good: [523, 784], bad: [300, 180], purr: [70, 60], cook: [440, 660], heart: [60, 55], click: [600, 620] }[kind] || [440, 440]; AudioFX.tone(f[0], f[1], kind === 'purr' ? 0.6 : 0.18, kind === 'purr' || kind === 'heart' ? 'sawtooth' : 'sine', kind === 'click' ? 0.02 : 0.06); if (kind === 'good') AudioFX.tone(784, 1046, 0.2, 'sine', 0.05, 0.12); };
   /* vet career (#101-#112) */
   const _newPatient = P.newPatient; P.newPatient = function () {
     const Pt = _newPatient.call(this); const S = this.state; const sp = SPECIES_BY_ID[Pt.sp];

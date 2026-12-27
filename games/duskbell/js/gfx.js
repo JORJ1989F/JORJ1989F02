@@ -23,12 +23,12 @@ const CAVES = {
 };
 
 const G = {
-  scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(34, 16 / 9, .5, 260), t: 0, shake: 0, flash: 0, tilt: 1, res: 'auto', autoScale: 1, frames: [], calm: matchMedia('(prefers-reduced-motion: reduce)').matches
+  scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(34, 16 / 9, .5, 260), t: 0, shake: 0, flash: 0, tilt: 1, res: 'auto', autoScale: .8, frames: [], calm: matchMedia('(prefers-reduced-motion: reduce)').matches
 };
 G.uni = { time: { value: 0 }, fogC: { value: C('#eaa582') }, sunC: { value: C('#ffb163') }, sunD: { value: new V3(-.7, .3, -.4) }, rim: { value: C('#ffcf9a') }, rimI: { value: .5 } };
 
 G.init = canvas => {
-  G.small = Settings.detail === 'low' || matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900;
+  G.small = Settings.detail !== 'high' || matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 900;
   const r = G.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
   r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.NoToneMapping; r.outputColorSpace = THREE.LinearSRGBColorSpace; r.setPixelRatio(1); r.info.autoReset = true;
   const s = G.scene; s.fog = new THREE.Fog('#eaa582', 22, 95);

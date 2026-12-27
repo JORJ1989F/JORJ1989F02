@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><!-- Produced by Jack Orville Rose Jr --><meta charset="UTF-8"><script src="../shared/gamekit.js" data-game="pawprint" data-levels="story"></script>
+<head><!-- Produced by Jack Orville Rose Jr --><meta charset="UTF-8"><script src="../shared/gamekit.js" data-game="pawprint" data-levels="story" data-look="cap:1.1"></script>
+<script src="../shared/rumble.js" data-power="0.7" data-bridge="1" data-map='{"cat":"","dog":"","ach":"good"}'></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="style" href="./fonts/fonts.css">
@@ -107,7 +108,7 @@ body.hideui #hud,body.hideui #top,body.hideui #acts,body.hideui #story,body.hide
 <div id="load"><div><div style="font-size:30px;font-weight:800">PawPrint</div><div id="loadmsg">Loading 3D engine…</div><div class="lbar"><i></i></div></div></div>
 <div id="pausev">PAUSED</div>
 <div id="fps"></div>
-<script src="../shared/truelight.js" data-look='{"detail":0.75,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script>
+<script src="../shared/truelight.js" data-look='{"start":0,"detail":0.75,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script>
 <script>window.addEventListener('error',function(e){var l=document.getElementById('load');if(l&&l.style.display!=='none'||typeof THREE==='undefined'){l.style.display='flex';document.getElementById('loadmsg').innerHTML='Could not start: '+e.message+'<br>Check your internet connection (the 3D engine loads from cdnjs) and that WebGL is enabled.'}});</script>
 <script src="../pets-shared/vendor/three.min.js"></script><script src="../pets-shared/deluxe.js"></script><script src="../pets-shared/scenery.js"></script><script src="../pets-shared/beast.js"></script><script src="home.js"></script>
 <script>
@@ -678,11 +679,11 @@ function tone(f1,f2,dur,type="sine",vol=.3,delay=0){if(SET.vol<=0)return;try{con
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*SET.vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}catch(e){}}
 function noise(dur,vol=.2,hp=1000){if(SET.vol<=0)return;try{const a=ac(),b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);
  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();f.type="highpass";f.frequency.value=hp;g.gain.value=vol*SET.vol;s.buffer=b;s.connect(f).connect(g).connect(a.destination);s.start()}catch(e){}}
-const SFX={cat:()=>{tone(500,900,.25,"sawtooth",.12);tone(900,450,.35,"sawtooth",.1,.22)},dog:()=>{tone(260,180,.12,"square",.2);noise(.1,.15,600);tone(280,190,.12,"square",.2,.2)},
+const SFX=(o=>window.Rumble?Rumble.wrap(o):o)({cat:()=>{tone(500,900,.25,"sawtooth",.12);tone(900,450,.35,"sawtooth",.1,.22)},dog:()=>{tone(260,180,.12,"square",.2);noise(.1,.15,600);tone(280,190,.12,"square",.2,.2)},
  bird:()=>{for(let i=0;i<4;i++)tone(2200+i*300,3000,.07,"sine",.15,i*.09)},fish:()=>{tone(300,900,.12,"sine",.2);tone(400,1100,.1,"sine",.15,.15)},snake:()=>noise(.6,.2,3000),
  rodent:()=>{tone(3200,4200,.06,"sine",.12);tone(3400,4400,.06,"sine",.12,.1)},deer:()=>tone(700,500,.5,"triangle",.15),raccoon:()=>{tone(900,1300,.08,"square",.08);tone(1000,1400,.08,"square",.08,.12)},
  coin:()=>{tone(988,988,.08,"square",.12);tone(1319,1319,.25,"square",.12,.08)},click:()=>tone(900,700,.04,"square",.06),level:()=>[523,659,784,1047].forEach((f,i)=>tone(f,f,.18,"triangle",.18,i*.1)),
- bad:()=>tone(300,150,.3,"sawtooth",.12),ach:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,f,.25,"sine",.18,i*.08)),splash:()=>noise(.3,.15,2000)};
+ bad:()=>tone(300,150,.3,"sawtooth",.12),ach:()=>[784,988,1175,1568].forEach((f,i)=>tone(f,f,.25,"sine",.18,i*.08)),splash:()=>noise(.3,.15,2000)});
 function petSfx(sp){const t=SPECIES[sp].type;(SFX[sp]||SFX[t==="rodent"||t==="long"?"rodent":t==="quad"?"raccoon":t]||SFX.click)()}
 let musT=null;function music(on){clearInterval(musT);if(!on)return;const sc=[262,294,330,392,440,523,587,659];let i=0;musT=setInterval(()=>{if(V.paused||document.hidden)return;const n=sc[(Math.sin(i*1.7)*3.5+3.5)|0];tone(n,n,.9,"sine",.05);if(i%4===0)tone(n/2,n/2,1.6,"triangle",.04);i++},450)}
 
@@ -696,7 +697,7 @@ function petTop(){const b=new THREE.Box3().setFromObject(petGroup);const c=b.get
 /* ---------- graphics: overrides, auto detect ---------- */
 function hookRender(){if(renderer._hooked)return;const r0=renderer.render.bind(renderer);renderer.render=(s,c)=>{try{frame()}catch(e){console.error(e)}r0(s,c)};renderer._hooked=1}
 const _init=initRenderer;initRenderer=function(){Object.assign(PRESETS[gfx],SET.over[gfx]||{});_init();hookRender();if(camera){camera.fov=SET.fov;camera.updateProjectionMatrix()}};
-function autoDetect(){const m=/Mobi|Android|iPhone/i.test(navigator.userAgent),c=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;return m?(c>=8?"medium":"low"):c>=16&&mem>=8?"ultra":c>=8?"high":c>=4?"medium":"low"}
+function autoDetect(){return'low';const m=/Mobi|Android|iPhone/i.test(navigator.userAgent),c=navigator.hardwareConcurrency||4,mem=navigator.deviceMemory||4;return m?(c>=8?"medium":"low"):c>=16&&mem>=8?"ultra":c>=8?"high":c>=4?"medium":"low"}
 
 /* ---------- scene extras ---------- */
 const _bs=buildScene;buildScene=function(){_bs();sceneExtras()};

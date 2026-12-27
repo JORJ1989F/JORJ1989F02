@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="hollow-paws" data-levels="story"></script>
+<html lang="en"><head><meta charset="utf-8"><script src="../shared/gamekit.js" data-game="hollow-paws" data-levels="story" data-look="cap:1.1"></script>
+<script src="../shared/rumble.js" data-bridge="1"></script>
 <script src="../shared/pop.js"></script><!-- speed-first --><script>/* the browser's own Math.hypot is about five times slower than this */(function(){var S=Math.sqrt,O=Math.hypot;Math.hypot=function(a,b,c){var n=arguments.length;return n===2?S(a*a+b*b):n===3?S(a*a+b*b+c*c):O.apply(Math,arguments)}})()</script><!-- /speed-first -->
 <!-- speed: made by speed/tune.mjs, do not edit by hand -->
 <link rel="preload" as="font" type="font/woff2" href="./fonts/metamorphous-latin-400-normal.woff2" crossorigin>
@@ -308,7 +309,7 @@ body.mobile.landscape #toasts { bottom: 120px; }
 </head><body>
 <div id="app"><div id="labels"></div><div id="fx"><div id="vignette"></div><div id="grain"></div><div id="flash"></div></div><div id="ui"></div></div>
 <div id="loading">🕯️ Summoning Hollow Manor…<small>Loading the 3D engine</small></div>
-<script src="../shared/truelight.js" data-look='{"detail":0.9,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script>
+<script src="../shared/truelight.js" data-look='{"start":0,"detail":0.9,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0}'></script>
 <script src="../pets-shared/vendor/three.min.js"></script><script src="../pets-shared/deluxe.js"></script><script src="../pets-shared/beast.js"></script><script src="../pets-shared/beast-z.js"></script><script src="../pets-shared/scenery.js"></script><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu="#menu .mfoot" data-cls="btn ghost"></script><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css">
 <script>window.THREE||document.write('<script src="../pets-shared/vendor/three.min.js"><\/script>')</script>
 <script>
@@ -1594,7 +1595,7 @@ Czechoslovakian Wolfdog|4|d|p|l|p|wolf|grey,cream|n|lean`;
   const EXTRA = { fov: 50, fogMul: 1, glowK: 1, grain: true, vignette: true, grade: 'classic', reduceMotion: false, noFlash: false, uiScale: 1, colorblind: false, autoQ: false, labels: true, minimap: true };
   const GRADES = { classic: '', crimson: 'saturate(1.25) sepia(0.15) hue-rotate(-12deg) contrast(1.05)', sepia: 'sepia(0.7) contrast(1.1)', ghoul: 'hue-rotate(60deg) saturate(0.8) contrast(1.1)', noir: 'grayscale(1) contrast(1.25)', frost: 'hue-rotate(-30deg) saturate(0.7) brightness(1.05)' };
 
-  function defaultPreset() {
+  function defaultPreset() { return 'low'; // starts light; the level is one tap away in Graphics
     const mobile = /iPhone|iPad|Android|Mobile/i.test(navigator.userAgent);
     if (mobile) return 'low';
     return (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'medium';
@@ -3672,7 +3673,7 @@ vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x * c + 
         this.group.add(this.rain);
       }
     },
-    lightning() { this.flash = 1; HP.audio && HP.audio.thunder(); HP.gfx.cam.shake = Math.max(HP.gfx.cam.shake, 0.25); },
+    lightning() {window.Rumble&&Rumble.hit(.6,.4,300); this.flash = 1; HP.audio && HP.audio.thunder(); HP.gfx.cam.shake = Math.max(HP.gfx.cam.shake, 0.25); },
 
     update(dt, t) {
       if (!this.group) return;
@@ -5684,7 +5685,7 @@ vec3 rotY(vec3 p, float a){ float c = cos(a), s = sin(a); return vec3(p.x * c + 
     fillNeeds() { HP.game.S.pets.forEach((p) => { HP.Pet.STATS.forEach((k) => { if (k !== 'bond') p.s[k] = 100; }); p.ill = null; }); UI.refresh(); },
     sickAll() { const p = HP.game.selected(); if (p && !p.ghost) HP.Pet.makeIll(p); UI.refresh(); },
     releaseSel() { const p = HP.game.selected(); if (p && confirm(`Release ${p.name} into the fog forever?`)) { UI.closeModal(); HP.game.release(p.id); } },
-    lightning() { HP.world.lightning(); },
+    lightning() {window.Rumble&&Rumble.hit(.6,.4,300); HP.world.lightning(); },
     figure() { HP.world.spawnFigure(); },
     storyInfo() { if (HP.game.S.story && !HP.game.S.story.done) UI.storyChapter(); else UI.openStorySelect(); },
     startStory(sp) { const vid = $('#sv_' + sp).value; UI.closeModal(); HP.story.start(sp, vid); },

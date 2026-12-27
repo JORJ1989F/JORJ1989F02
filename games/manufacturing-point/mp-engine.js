@@ -26,7 +26,7 @@ const S = window.SIM = {
 /* graphics: the level the player chose to keep, otherwise a first guess from the graphics card. v2.js steps down if it runs slowly. */
 S.quality=(()=>{try{const q=localStorage.getItem('kp.quality');if(q&&localStorage.getItem('kp.keepq')==='1'){S.gfxKept=true;return q;}}catch(e){}
  let r='';try{const c=document.createElement('canvas').getContext('webgl2');const x=c&&c.getExtension('WEBGL_debug_renderer_info');r=c?String(c.getParameter(x?x.UNMASKED_RENDERER_WEBGL:c.RENDERER)):'';const l=c&&c.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(e){}
- const phone=matchMedia('(pointer:coarse)').matches;if(!r||/swiftshader|llvmpipe|basic render|software/i.test(r))return 'potato';if(/nvidia|geforce|rtx|gtx|quadro|radeon (rx|pro)|apple m\d|arc\(tm\)|intel\(r\) arc/i.test(r)&&!phone)return 'high';return /mali-[gt][1-6]\d\b|adreno \(tm\) [3-5]|powervr|hd graphics/i.test(r)?'potato':'low';})();
+ const phone=matchMedia('(pointer:coarse)').matches;if(!r||/swiftshader|llvmpipe|basic render|software/i.test(r))return 'potato';return 'low';if(/nvidia|geforce|rtx|gtx|quadro|radeon (rx|pro)|apple m\d|arc\(tm\)|intel\(r\) arc/i.test(r)&&!phone)return 'high';return /mali-[gt][1-6]\d\b|adreno \(tm\) [3-5]|powervr|hd graphics/i.test(r)?'potato':'low';})();
 
 D.PLANTS.forEach(p=>{
  const pl=3.5*3600,rn=pl*(0.86+Math.random()*0.08),gd=Math.round(p.rate*rn/3600*(0.9+Math.random()*0.07)),bd=Math.round(gd*(0.004+Math.random()*0.012));

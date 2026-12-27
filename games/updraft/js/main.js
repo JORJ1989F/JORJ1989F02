@@ -36,7 +36,7 @@ async function boot(){
   await bar(14,'Raising the rooftop');W.set(COURTS[cfg.court].id);
   const small=min(innerWidth,innerHeight)<620;let n=0;for(const c of CREWS){const a=[];for(const p of c.players){a.push(new Actor(S,p,c));await bar(20+(++n)*4.6,'Lacing up '+p.first+' '+p.last)}actors.push(a)}
   ballM=makeBall();S.add(ballM);trail=new Trail(S,22,.1);for(let i=0;i<4;i++)auras.push(new Trail(S,20,.24));fx=new Fx(S);mk=[marker(S),marker(S)];ballS=blob(S);
-  await bar(96,'Catching the breeze');quality(cfg.q==='auto'?(small?1:2):QN.indexOf(cfg.q));W.score(CREWS[0],CREWS[1],0,0,'0:00','');sound.set('music',cfg.music);sound.set('sfx',cfg.sfx);
+  await bar(96,'Catching the breeze');quality(cfg.q==='auto'?0:QN.indexOf(cfg.q));W.score(CREWS[0],CREWS[1],0,0,'0:00','');sound.set('music',cfg.music);sound.set('sfx',cfg.sfx);
   for(const b of document.querySelectorAll('#ocourt button')){const i=+b.dataset.set.split(':')[1];b.insertAdjacentHTML('afterbegin',courtArt(THEMES[COURTS[i].id]))}
   title();$('load').classList.add('gone');setTimeout(()=>$('load').remove(),500);last=performance.now();requestAnimationFrame(loop)
 }
@@ -66,7 +66,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.step){const[k,d]=b.dataset.step.split(':');let v=cfg[k];do{v=(v+ +d+NC)%NC}while(k==='foe'&&v===cfg.crew);if(k==='crew'&&v===cfg.foe&&cfg.mode!=='ladder')cfg.foe=cfg.crew;if(k==='crew'&&cfg.mode==='ladder')cfg.rung=0;cfg[k]=v;draw()}
   const a=b.dataset.act;if(a)({library:()=>tell({type:'library:exit'}),play:setup,home:title,start:tip,how:()=>{prev=document.body.dataset.scr;show('how')},back:()=>show(prev==='how'?'title':prev),resume:()=>pause(false),restart:tip,next:()=>{if(cfg.mode==='ladder')setup();else tip()},pause:()=>pause(true),
     cam:()=>{cfg.cam^=1;opts()},music:()=>{cfg.music=!cfg.music;sound.set('music',cfg.music);opts()},sfx:()=>{cfg.sfx=!cfg.sfx;sound.set('sfx',cfg.sfx);opts()},slow:()=>{cfg.slow=!cfg.slow;opts()},
-    q:()=>{const o=['auto','low','medium','high'];cfg.q=o[(o.indexOf(cfg.q)+1)%4];quality(cfg.q==='auto'?2:QN.indexOf(cfg.q));opts()}})[a]?.()});
+    q:()=>{const o=['auto','low','medium','high'];cfg.q=o[(o.indexOf(cfg.q)+1)%4];quality(cfg.q==='auto'?0:QN.indexOf(cfg.q));opts()}})[a]?.()});
 let prev='title';
 function opts(){$('ocam').textContent=cfg.cam?'Camera: chase':'Camera: broadcast';$('omus').textContent='Music: '+(cfg.music?'on':'off');$('osfx').textContent='Effects: '+(cfg.sfx?'on':'off');$('oslow').textContent='Dunk slow motion: '+(cfg.slow?'on':'off');$('oq').textContent='Graphics: '+cfg.q;save()}
 function pause(p){if(mode!=='play'||over)return;paused=p;sound.pause(p);if(p){$('pc').innerHTML=cfg.mode==='two'?'':list(challenges(sim,B2).map(([t,ok],i)=>[t,i>0&&ok]));opts();show('pause')}else{show('');$('gl').focus()}}

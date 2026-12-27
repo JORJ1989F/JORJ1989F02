@@ -68,7 +68,7 @@ A.tick = () => {
 function drum(k, t, b, g) { if (k === 'kick') tone(130, t, .16, { type: 'sine', g: .5 * g, to: 42, bus: b, r: .05 }); else { hiss(t, .14, { g: .3 * g, f: 1800, q: .6, bus: b }); tone(190, t, .07, { g: .18 * g, to: 120, bus: b }); } }
 
 const NOTE = { low: 57, mid: 64, high: 71 };
-A.sound = (id, o = 0) => {
+A.sound = (id, o = 0) => {window.Rumble&&Rumble.sfx(id);
   if (!A.on || A.cx.state !== 'running') return; const t = A.cx.currentTime + .005 + o;
   ({
     move: () => tone(720, t, .04, { g: .05, type: 'sine' }), ok: () => { tone(hz(76), t, .06, { g: .09 }); tone(hz(83), t + .05, .1, { g: .09 }); }, back: () => tone(hz(71), t, .1, { g: .08, to: hz(64) }), no: () => tone(150, t, .16, { type: 'square', g: .05 }), talk: () => tone(420 + Math.random() * 160, t, .03, { g: .03 }),

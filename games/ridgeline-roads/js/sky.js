@@ -12,7 +12,7 @@ export class Sky {
   constructor(scene, renderer) {
     this.scene = scene; this.renderer = renderer;
     this.hemi = new THREE.HemisphereLight(0xcfe2ff, 0x5b4a33, 1.1); scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xffe2b8, 2.3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun = new THREE.DirectionalLight(0xffe2b8, 2.3); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024);
     Object.assign(this.sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 10, far: 1200 });
     this.sun.shadow.bias = -0.0005; this.sun.shadow.normalBias = 0.6; scene.add(this.sun, this.sun.target);
     this.moon = new THREE.DirectionalLight(0x8aa0d0, 0); scene.add(this.moon, this.moon.target);
