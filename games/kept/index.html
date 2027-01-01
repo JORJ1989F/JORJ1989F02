@@ -342,7 +342,7 @@ body.mobile .attrs { grid-template-columns: 1fr; }
 
 </style>
 <script src="../shared/truelight.js" data-look='{"start":0,"detail":0.8,"scale":0.55,"bump":0.9,"gloss":0.8,"post":0,"wood":0.5}'></script>
-<script src="../pets-shared/vendor/three.min.js"></script><script src="../pets-shared/beast.js"></script><script src="../pets-shared/beast-z.js"></script><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu=".mbtns" data-look="fps" data-play="#hud" data-block=".modal"></script><!-- Produced by Jack Orville Rose Jr --><style>
+<script src="../pets-shared/vendor/three.min.js"></script><script src="../pets-shared/beast.js"></script><script src="../pets-shared/beast-z.js"></script><link rel="stylesheet" href="fonts/fonts.css"><link rel="stylesheet" href="skin.css"><script src="../shared/leave.js"></script><script src="../shared/needs3d.js"></script><script src="../pets-shared/shell.js" data-menu=".mbtns" data-look="fps" data-play="#hud" data-block=".modal" data-own="1"></script><!-- Produced by Jack Orville Rose Jr --><style>
 /* a phone held sideways */
 #menu{overflow-y:auto;justify-content:safe center!important}
 @media (max-height:480px) and (orientation:landscape){body #menu{padding-block:10px 34px!important}body #menu .title h1{font-size:40px!important;line-height:1}body #menu .sub{margin-bottom:6px!important}body #menu .mfoot{position:static!important;margin-top:8px;font-size:12px}body #menu .mbtns{display:grid!important;grid-template-columns:1fr 1fr;width:min(520px,92vw)!important;max-height:none!important;overflow:visible!important;flex:none}}
@@ -6462,10 +6462,9 @@ window.K = window.K || {};
     const btn = i => gp.buttons[i] && gp.buttons[i].pressed;
     const edge = i => { const b = btn(i), was = X.pad.prev[i]; X.pad.prev[i] = b; return b && !was; };
     P.touchRun = btn(10) || btn(4);
-    if (edge(0)) { if (K.ui.isOpen()) K.ui.closeModal(); else P.interact(); }
-    if (edge(1) || edge(2)) P.toggleFlash();
-    if (edge(9)) { if (K.ui.isOpen()) K.ui.closeModal(); else if (K.game.running) K.ui.pause(); }
-    if (edge(3) && K.game.running && !K.ui.isOpen()) K.ui.openPetList();
+    const A = edge(0), B = edge(1), X2 = edge(2), Y = edge(3), St = edge(9);      // menus are worked by pets-shared/shell.js: its pointer, the D-pad and A
+    if (K.ui.isOpen() || !K.game.running) return;
+    if (A) P.interact(); if (B || X2) P.toggleFlash(); if (St) K.ui.pause(); if (Y) K.ui.openPetList();
   };
 
   /* ---------- lifecycle hooks ---------- */
